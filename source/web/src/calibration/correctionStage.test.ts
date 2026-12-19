@@ -118,6 +118,25 @@ describe('CorrectionStage', () => {
     expect(stage.getSnapshot().headsetFromLighthouse).toBeNull();
   });
 
+  it('adjust replaces the correction within the same alignment, and needs a correction to adjust', () => {
+    const { store, stage, send } = setup();
+    const adjusted: Pose = { position: [0, 0, 1], rotation: IDENTITY };
+    expect(stage.adjust(adjusted)).toBe(false);
+    expect(stage.getSnapshot().headsetFromLighthouse).toBeNull();
+
+    stage.apply(CORRECTION);
+    const alignment = stage.getSnapshot().alignment;
+    expect(stage.adjust(adjusted)).toBe(true);
+    expect(stage.getSnapshot()).toEqual({ headsetFromLighthouse: adjusted, alignment });
+    send(1);
+    expect(store.frame?.devices.find((sample) => sample.id === 'trk')?.pose?.position).toEqual([1, 0.5, 1]);
+
+    stage.apply(CORRECTION);
+    expect(stage.getSnapshot().alignment).toBe(alignment + 1);
+    stage.clear();
+    expect(stage.getSnapshot().alignment).toBe(alignment + 2);
+  });
+
   it('does not correct a replay and refuses a correction', () => {
     const { store, stage, send } = setup('replay');
     expect(stage.apply(CORRECTION)).toBe(false);

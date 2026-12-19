@@ -1,0 +1,47 @@
+/* The stage sizes its panel column from the top-end row; the panel fills it. */
+.panel {
+  width: 100%;
+}
+
+.stack {
+  display: grid;
+  gap: var(--ui-space-4);
+  align-content: start;
+  min-width: 0;
+  padding-block-start: var(--ui-space-3);
+}
+
+.group {
+  display: grid;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.poses {
+  display: grid;
+  gap: var(--ui-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The kit's list rows take no controls at their end, so a pose row is laid out here. */
+.pose {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.poseText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}

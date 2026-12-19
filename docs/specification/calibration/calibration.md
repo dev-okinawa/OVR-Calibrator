@@ -20,6 +20,7 @@ the interface `source/web/src/calibration/`.
 | Child | Kind | Description | Doc |
 |-------|------|-------------|-----|
 | `initial-calibration` | leaf | Solver, sampling, controller and panel of the calibration by a joined controller and tracker | [initial-calibration](./initial-calibration.md) |
+| `pose-fix` | leaf | Solver, controller and panel of the fix from a remembered body pose | [pose-fix](./pose-fix.md) |
 
 ---
 
@@ -48,8 +49,9 @@ recorder see corrected poses, while the calibration samples the raw poses.
 |--------|----------|
 | `wrap(source)` | Returns the source the store attaches. A new source clears the correction: its tracking spaces are new. A replay passes through uncorrected: a recording already holds what the user saw |
 | `apply(headsetFromLighthouse)` | Sets the correction; returns `false` for a replay. Re-announces the session at once; the next frame is corrected |
+| `adjust(headsetFromLighthouse)` | Replaces the correction in effect within the same alignment; returns `false` without a correction. Re-announces the session at once |
 | `clear()` | Removes the correction and re-announces the session |
-| `getSnapshot`, `subscribe` | `{ headsetFromLighthouse: Pose \| null }` for React |
+| `getSnapshot`, `subscribe` | `{ headsetFromLighthouse: Pose \| null, alignment: number }` for React |
 | `subscribeRaw(listener)` | Raw frames with their raw session, in time order |
 | `subscribeOrigin(listener)` | `OriginChange` events of the wrapped source |
 
@@ -62,10 +64,14 @@ stage passes the source's own objects; with one it caches the corrected session
 per raw session, because the scene, the recorder and the skeleton react to a new
 session object.
 
-A change of the correction (applied, replaced or removed) clears the reference of
-the desynchronization figures and the skeleton fit: both are measured in the
-corrected space, and keeping them would show the change of the correction as
-drift or strain.
+`alignment` counts the alignments of the two spaces. `apply`, `clear` and a new
+source that drops a correction raise it: the spaces are aligned anew, or not at
+all. `adjust` keeps it: a pose fix restores the alignment the correction was
+made for. A new alignment clears the reference of the desynchronization figures
+and the skeleton fit (`calibration/resetMeasurementsOnCorrectionChange.ts`) and
+the remembered poses: all are taken in the corrected space, and keeping them
+would show the change of the correction as drift or strain. After `adjust` they
+stay, so the figures show what the fix achieved.
 
 ### `OriginChange` — `sources/source.ts`
 
@@ -76,9 +82,9 @@ headset system on a jump, and for both systems when the misalignment is reset.
 
 ### Current State (as built)
 
-The correction, the stage and the initial calibration with its panel are built
-and run on the simulator. Nothing is kept between launches. There is no
-alignment during a session.
+The correction, the stage, the initial calibration and the pose fix with their
+panels are built and run on the simulator. Nothing is kept between launches.
+Nothing aligns the spaces during a session without a user action.
 
 ---
 
@@ -92,25 +98,30 @@ flowchart LR
   STAGE["CorrectionStage<br/>headsetFromLighthouse"]
   STORE["SessionStore"]
   CAL["CalibrationController<br/>sampler, solver"]
+  FIX["PoseFixController<br/>poses, solver"]
   UI["Scene, figures,<br/>skeleton, recorder"]
   PANEL["CalibrationPanel"]
+  POSES["PoseFixPanel"]
   SRC --> STAGE
   STAGE --> STORE
   STAGE -- raw frames --> CAL
   CAL -- apply --> STAGE
   STORE --> UI
+  STORE -- corrected frame --> FIX
+  FIX -- adjust --> STAGE
   PANEL -- commands --> CAL
+  POSES -- commands --> FIX
   classDef hub fill:#1e3a5f,stroke:#7ec8e3,color:#fff
   classDef leaf fill:#2d2d44,stroke:#c9b1ff,color:#fff
   classDef ui fill:#3d2914,stroke:#ffb86c,color:#fff
   classDef data fill:#1a3320,stroke:#69ff94,color:#fff
   class STAGE hub
-  class CAL leaf
-  class UI,PANEL ui
+  class CAL,FIX leaf
+  class UI,PANEL,POSES ui
   class SRC,STORE data
 ```
 
-Links: [initial-calibration](./initial-calibration.md).
+Links: [initial-calibration](./initial-calibration.md), [pose-fix](./pose-fix.md).
 
 ---
 
@@ -129,4 +140,4 @@ Links: [initial-calibration](./initial-calibration.md).
 |----|----------|----------------|------------------|--------|
 | Q1 | Are the Quest and the Lighthouse spaces both aligned with gravity? | The correction has no pitch or roll; a tilted Lighthouse floor of 0.5° gives about 17 mm at 2 m that is left in the fit error | Assume yes (Hypothesis in [space-alignment](../../research/space-alignment.md)); measure on hardware | — |
 | Q2 | Which tracking system does `SessionInfo.floorHeight` belong to? | Decides whether the correction moves the floor | Leave the floor unchanged; settle with the live source | — |
-| Q3 | Does an applied correction become stale after a headset recenter? | A recenter moves the headset's origin, so the correction no longer matches | Yes; handling it belongs to the alignment during a session | — |
+| Q3 | Does an applied correction become stale after a headset recenter? | A recenter moves the headset's origin, so the correction no longer matches | Yes; a [pose fix](./pose-fix.md) restores it by hand, automatic handling belongs to the alignment during a session | — |

@@ -4,6 +4,11 @@ import { correctFrame, correctSession, lighthouseDeviceIds } from './applyCorrec
 
 export interface CorrectionSnapshot {
   readonly headsetFromLighthouse: Pose | null;
+  /**
+   * Counts the alignments of the two spaces: a correction applied or removed starts a new one, and `adjust`
+   * keeps the current one. What was measured or remembered under an alignment stays valid while the count holds.
+   */
+  readonly alignment: number;
 }
 
 export type RawFrameListener = (frame: Frame, session: SessionInfo) => void;
@@ -18,14 +23,13 @@ interface Wrapped {
   lighthouseIds: ReadonlySet<string>;
 }
 
-const NO_CORRECTION: CorrectionSnapshot = { headsetFromLighthouse: null };
 
 /**
  * Sits between a source and the `SessionStore`: everything downstream sees Lighthouse poses moved by
  * `headsetFromLighthouse`, while the calibration taps the raw poses. A replay is never corrected.
  */
 export class CorrectionStage {
-  private snapshot: CorrectionSnapshot = NO_CORRECTION;
+  private snapshot: CorrectionSnapshot = { headsetFromLighthouse: null, alignment: 0 };
   private wrapped: Wrapped | null = null;
   private cachedSession: { readonly raw: SessionInfo; readonly correction: Pose; readonly corrected: SessionInfo } | null = null;
   private readonly snapshotListeners = new Set<() => void>();
@@ -36,7 +40,7 @@ export class CorrectionStage {
   wrap(source: PoseSource): PoseSource {
     const wrapped: Wrapped = { kind: source.kind, downstream: null, rawSession: null, lighthouseIds: new Set() };
     this.wrapped = wrapped;
-    this.setCorrection(null);
+    this.setCorrection(null, true);
     return {
       kind: source.kind,
       start: (listener) => {
@@ -53,7 +57,18 @@ export class CorrectionStage {
   /** Sets the correction and announces the corrected session at once. False for a replay or without a source. */
   apply(headsetFromLighthouse: Pose): boolean {
     if (!this.wrapped || this.wrapped.kind === 'replay') return false;
-    this.setCorrection(headsetFromLighthouse);
+    this.setCorrection(headsetFromLighthouse, true);
+    this.reannounce();
+    return true;
+  }
+
+  /**
+   * Replaces the correction in effect with one that restores the alignment it was made for, so the alignment
+   * count holds. False without a correction in effect.
+   */
+  adjust(headsetFromLighthouse: Pose): boolean {
+    if (this.snapshot.headsetFromLighthouse === null) return false;
+    this.setCorrection(headsetFromLighthouse, false);
     this.reannounce();
     return true;
   }
@@ -61,7 +76,7 @@ export class CorrectionStage {
   /** Removes the correction and announces the raw session. */
   clear(): void {
     if (this.snapshot.headsetFromLighthouse === null) return;
-    this.setCorrection(null);
+    this.setCorrection(null, true);
     this.reannounce();
   }
 
@@ -84,9 +99,9 @@ export class CorrectionStage {
     return () => this.originListeners.delete(listener);
   }
 
-  private setCorrection(headsetFromLighthouse: Pose | null): void {
+  private setCorrection(headsetFromLighthouse: Pose | null, newAlignment: boolean): void {
     if (this.snapshot.headsetFromLighthouse === headsetFromLighthouse) return;
-    this.snapshot = headsetFromLighthouse ? { headsetFromLighthouse } : NO_CORRECTION;
+    this.snapshot = { headsetFromLighthouse, alignment: this.snapshot.alignment + (newAlignment ? 1 : 0) };
     for (const listener of [...this.snapshotListeners]) listener();
   }
 

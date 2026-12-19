@@ -140,15 +140,44 @@ two systems. All are **Hypothesis**; none has been tested.
 
 | Candidate | Evidence it uses | Fixes | Related existing work |
 |---|---|---|---|
-| Jump cancellation | A head cannot move tens of centimeters in one frame. A discontinuity in the headset pose with no matching discontinuity in the Lighthouse devices is a shift of the headset origin; the size of the step is the correction | Jumps while the headset is worn | Space Calibrator's detector of driver-to-world jumps, off by default; OpenVR-SpaceSync and QuestLHSync detect jumps from the headset pose stream |
+| Jump cancellation | A body part cannot exceed a certain speed. A step faster than that, shared by the headset-side devices and absent in the Lighthouse devices, is a shift of the headset origin; the step is the correction. See [Jump Cancellation](#jump-cancellation) | Jumps while the headset is worn | Space Calibrator's detector of driver-to-world jumps, off by default; OpenVR-SpaceSync and QuestLHSync detect jumps from the headset pose stream |
 | Body-motion correlation | When the whole body moves, the head and a hip tracker share the same low-frequency velocity. Matching velocity directions gives the rotation; the average horizontal offset gives the translation | Creep, slowly and coarsely | OpenVR-SpaceSync "Stay Aligned" uses a waist tracker and a "pelvis under the head" model; experimental, reduces drift without removing it |
 | Skeleton fit | A body skeleton follows the headset and controllers in one space and the worn trackers in the other. Bone lengths bound how far apart they can be; the strain left after inverse kinematics is the evidence of drift, and the transform that removes it is the correction. Generalizes body-motion correlation and floor agreement | Detects jump and creep; corrects coarsely | OpenVR-SpaceSync "Stay Aligned" uses the waist only; no full-skeleton alignment found |
 | Floor agreement | The lowest height reached by foot trackers is the floor in Lighthouse space; the headset knows its own floor | Vertical creep | None found |
 | Touch fix | The user brings a controller into contact with a worn tracker; proximity and zero relative motion mark the sample. A cradle that fixes the orientation makes one touch a full solution | Jump and creep, on demand, precisely | bdunderscore's static recalibration |
 | Body-tracker comparison | Emulated body trackers from Virtual Desktop are compared with real trackers worn on the same body parts | Large jumps; creep doubtful | Standable snaps its estimated trackers to real ones at calibration |
+| Pose fix | The user takes a body pose remembered while the spaces were aligned and presses a button; the trackers are fitted to where the pose had them relative to the head. Requirements are in the [pose fix design](../design/calibration/pose-fix.md) | Jump and creep, on demand, coarsely; also a jump that happened while the headset was off | Full-body calibration poses of VRChat and Standable align an avatar to trackers, not two tracking spaces |
 
-A jump that happens while the headset is off cannot be recovered by jump
-cancellation: the head pose is not continuous across that time.
+### Jump Cancellation
+
+- **Hypothesis** — Detection: the speed of a device between two consecutive
+  poses, over their real timestamp difference and not per frame, exceeds what
+  the body part carrying it can reach. The bound differs per device: the head is
+  the slowest and so the most reliable detector, a hand is several times faster.
+  The bounds are not measured. The bound is meant to be a user setting: too low,
+  and fast motion is taken for a jump; too high, and small jumps pass. Its
+  default comes from recordings of real jumps and of fast motion.
+- **Hypothesis** — A speed bound alone does not tell a shift of a tracking space
+  from a bad pose of one device; the occluded tracker in
+  [Lighthouse Side](#lighthouse-side) crossed any such bound. A shift of the
+  headset space moves the headset and both controllers by the same rigid
+  transform at the same moment, and the Lighthouse devices show no step. A step
+  in one device only is an outlier of that device: it is rejected, not
+  compensated.
+- **Hypothesis** — The same test with the roles swapped detects a shift of the
+  Lighthouse space: all Lighthouse devices step together and the headset-side
+  devices do not. Open item Q4 asks whether such shifts happen.
+- **Hypothesis** — The step is a rigid transform, a rotation about the vertical
+  axis and a translation, as in [Shared Simplification](#shared-simplification).
+  A recenter turns the space as well as moving it, so a correction by translation
+  alone leaves an error that grows with distance from the headset.
+- **Hypothesis** — A shift that the headset runtime spreads over several frames
+  can stay under the speed bound and pass as motion. Hardware check 2 settles how
+  a shift arrives.
+- A jump that happens while the headset is off cannot be recovered: the head pose
+  is not continuous across that time. Reported recenters happen when the headset
+  is put on, which is this case.
+- Creep stays under any speed bound; jump cancellation does not affect it.
 
 ### Combination
 
@@ -196,7 +225,8 @@ and recordings are the means for most of them.
    sleep, and leaving the guardian?
 2. What reaches the PC on a recenter and on a guardian redraw: an event, a
    universe ID change, a change of a device's driver-to-world transform, or only
-   a discontinuity in the pose?
+   a discontinuity in the pose? If a discontinuity: over how many frames is it
+   spread, and do the headset and both controllers show the same step?
 3. What does Virtual Desktop report for a Touch Plus controller outside the
    cameras' view and at rest: an invalid flag, or a frozen or extrapolated pose
    marked valid? How long until the controller sleeps?

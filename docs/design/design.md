@@ -51,6 +51,11 @@ After the initial calibration nothing is rigidly attached across the two trackin
 systems. The product keeps the spaces aligned from then on without the user
 repeating the calibration.
 
+When the spaces have drifted apart, the user takes a body pose the product
+remembered right after the calibration and applies it with a button; the
+trackers return to where the pose had them. Requirements:
+[pose fix](./calibration/pose-fix.md).
+
 ### Calibration and Alignment in One Product
 
 The product does both the initial calibration and the alignment during a session.

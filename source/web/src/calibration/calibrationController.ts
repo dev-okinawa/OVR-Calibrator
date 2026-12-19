@@ -18,7 +18,7 @@ export interface CalibrationPair {
 }
 
 export interface CalibrationResult {
-  /** The correction in effect. */
+  /** The correction the calibration applied; a pose fix may have replaced it since. */
   readonly headsetFromLighthouse: Pose;
   readonly controllerId: string;
   readonly trackerId: string;
