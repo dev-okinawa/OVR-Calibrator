@@ -32,9 +32,9 @@ export const DEVICE_IDS = {
   baseStation2: 'base-station-2',
 } as const;
 
-export type MotionPreset = 'stand' | 'walk' | 'squat' | 'reach' | 'wave';
+export type MotionPreset = 'stand' | 't-pose' | 'walk' | 'squat' | 'reach' | 'wave';
 
-export const MOTION_PRESETS: readonly MotionPreset[] = ['stand', 'walk', 'squat', 'reach', 'wave'];
+export const MOTION_PRESETS: readonly MotionPreset[] = ['stand', 't-pose', 'walk', 'squat', 'reach', 'wave'];
 
 export interface SimulatorOptions {
   /** Height of the person, meters. Default 1.75. */
@@ -95,6 +95,8 @@ export interface SimulatorSettings {
    * body part; when false it is back on the waist.
    */
   setPairAttached(attached: boolean): void;
+  /** The triggers of both controllers are pressed twice from now on, as `TRIGGER_PRESSES` says. */
+  doublePressTriggers(): void;
 }
 
 export interface SimulatorModel extends SimulatorSettings {
@@ -106,6 +108,12 @@ export interface SimulatorModel extends SimulatorSettings {
   getTrueMisalignment(time: number): Pose;
   getState(): SimulatorState;
 }
+
+/** When the triggers are down after `doublePressTriggers`, seconds from the call: two short presses. */
+export const TRIGGER_PRESSES: readonly (readonly [number, number])[] = [
+  [0, 0.15],
+  [0.35, 0.5],
+];
 
 /** Horizontal direction of the Lighthouse translation drift. */
 export const DRIFT_DIRECTION: Vec3 = vec3Normalize([0.6, 0, 0.8]);
@@ -181,6 +189,12 @@ function standStance(t: number, s: number): Stance {
     leftFootPitch: 0,
     rightFootPitch: 0,
   };
+}
+
+/** Standing with the arms stretched out to the sides at shoulder height. */
+function tPoseStance(t: number, s: number): Stance {
+  const base = standStance(t, s);
+  return { ...base, leftHand: [-0.78 * s, 1.4 * s, 0], rightHand: [0.78 * s, 1.4 * s, 0] };
 }
 
 function walkStance(t: number, s: number): Stance {
@@ -286,6 +300,8 @@ function stanceFor(motion: MotionPreset, t: number, s: number): Stance {
   switch (motion) {
     case 'stand':
       return standStance(t, s);
+    case 't-pose':
+      return tPoseStance(t, s);
     case 'walk':
       return walkStance(t, s);
     case 'squat':
@@ -522,6 +538,8 @@ export function createSimulatorModel(options: SimulatorOptions = {}): SimulatorM
   let transition: { readonly from: MotionPreset; readonly startBodyTime: number } | null = null;
   let paused = false;
   let pairAttached = false;
+  /** Time of the last `doublePressTriggers`, or null. */
+  let triggerPressFrom: number | null = null;
   let driftRate: DriftRate = { yawDegPerMinute: 0, positionMmPerMinute: 0 };
 
   let lastTime = 0;
@@ -610,6 +628,8 @@ export function createSimulatorModel(options: SimulatorOptions = {}): SimulatorM
     const session = sessionFor(lastTime);
     const poses = currentTruePoses();
     const lighthouseCreep = lighthouseCreepAt(lastTime);
+    const sincePress = triggerPressFrom === null ? null : lastTime - triggerPressFrom;
+    const triggersPressed = sincePress !== null && TRIGGER_PRESSES.some(([from, to]) => sincePress >= from && sincePress < to);
     const samples: DeviceSample[] = [];
     for (const spec of DEVICE_SPECS) {
       const runtime = devices.get(spec.info.id);
@@ -617,7 +637,8 @@ export function createSimulatorModel(options: SimulatorOptions = {}): SimulatorM
       if (runtime.connected && runtime.tracked) {
         const shift = spec.info.trackingSystem === 'headset' ? headsetShift : lighthouseCreep;
         runtime.lastPose = reported(shift, spec.truePose(poses));
-        samples.push({ id: spec.info.id, state: 'tracking', pose: runtime.lastPose });
+        const triggerPressed = triggersPressed && spec.info.role === 'controller';
+        samples.push({ id: spec.info.id, state: 'tracking', pose: runtime.lastPose, ...(triggerPressed ? { triggerPressed } : {}) });
       } else {
         samples.push({
           id: spec.info.id,
@@ -727,6 +748,10 @@ export function createSimulatorModel(options: SimulatorOptions = {}): SimulatorM
     setPairAttached(attached) {
       pairAttached = attached;
       changedSession();
+    },
+
+    doublePressTriggers() {
+      triggerPressFrom = lastTime;
     },
   };
 }

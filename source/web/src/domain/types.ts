@@ -51,6 +51,8 @@ export interface DeviceSample {
   readonly state: DeviceState;
   /** `worldFromDevice`. The last known pose when not tracking; null when the device was never tracked. */
   readonly pose: Pose | null;
+  /** Present and true while the trigger of a controller is pressed. */
+  readonly triggerPressed?: boolean;
 }
 
 /** Play-area bounds as a closed polygon on the floor, in world space. */

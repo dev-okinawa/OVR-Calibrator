@@ -7,8 +7,8 @@ code-anchor: source/web/src/calibration/
 # Design — Calibration
 
 Bringing the Lighthouse tracking space into the headset's tracking space: the
-initial calibration, restoring the alignment by a remembered body pose, and
-keeping the two spaces aligned for the rest of the session.
+initial calibration, and restoring the alignment by a remembered body pose for
+the rest of the session.
 
 **Layer:** `design`
 
@@ -21,9 +21,9 @@ keeping the two spaces aligned for the rest of the session.
 | `initial-calibration` | leaf | Aligning the two spaces by waving a tracker joined to a controller | [initial-calibration](./initial-calibration.md) |
 | `pose-fix` | leaf | Restoring the alignment during a session from a remembered body pose, by a button | [pose-fix](./pose-fix.md) |
 
-Keeping the spaces aligned without any user action has no page: its method is
-not chosen. The candidates are in
-[Space Alignment Research](../../research/space-alignment.md).
+The product does not align the spaces without a user action; the methods other
+tools use are in [Space Alignment Research](../../research/space-alignment.md).
+The skeleton calibration is part of the [scene](../scene/skeleton.md) module.
 
 ---
 
@@ -31,14 +31,14 @@ not chosen. The candidates are in
 
 ### Shared Rules
 
-- **R1** — The product does the initial calibration and the alignment during a
-  session itself. No other tool that changes device poses in SteamVR runs beside
+- **R1** — The product does the initial calibration and applies the offsets of the
+  pose fix itself. No other tool that changes device poses in SteamVR runs beside
   it: two such tools conflict.
 - **R2** — The correction moves the devices tracked by Lighthouse. The headset
   and its controllers stay where the headset's tracking places them.
-- **R3** — The initial calibration and the alignment during a session produce the
-  same thing: one correction between the two tracking spaces. A later result
-  replaces the earlier one.
+- **R3** — The initial calibration and the pose fix produce the same thing: one
+  correction between the two tracking spaces. A later result replaces the earlier
+  one.
 - **R4** — A calibration result, and removing the calibration, start a new
   alignment: what was measured or remembered under the earlier one is dropped. A
   pose fix restores the alignment in effect and keeps it.
@@ -46,7 +46,7 @@ not chosen. The candidates are in
 ### Current State (as built)
 
 The initial calibration is built in the interface and runs on the simulator. The
-correction applies only to what the interface shows, measures and records, not to
+correction applies only to what the interface shows and measures, not to
 SteamVR: there is no driver yet
 ([ADR 0003](../../architecture/decisions/0003-calibration-in-the-interface.md)).
 Nothing is kept between launches. Another pose-changing tool is not detected.
@@ -58,7 +58,7 @@ the spaces without a user action. Details are in the
 
 | ID | Question | Why it matters | Proposed default | Answer |
 |----|----------|----------------|------------------|--------|
-| Q1 | Is keeping the spaces aligned during a session a second child of this module, or a module of its own? | Decides where its pages go once a method is chosen | A child of this module: it shares the correction, the stored calibration and the conflict with other tools | The pose fix is a child of this module. An automatic method is placed when it is chosen |
+| Q1 | Is restoring the alignment during a session a second child of this module, or a module of its own? | Decides where its pages go | A child of this module: it shares the correction, the stored calibration and the conflict with other tools | The pose fix is a child of this module |
 | Q2 | Which devices does the correction move: every device tracked by Lighthouse, or only chosen ones? | Trackers that took no part in the calibration must end up in the right place too | Every device tracked by Lighthouse, as Space Calibrator does (Verified in its source) | — |
 | Q3 | What does the product do when another pose-changing tool, such as Space Calibrator, is running? | Both would correct the same poses | Tell the user to turn the other tool off and do not calibrate until it is off; how the other tool is detected is not known | — |
 | Q4 | Is a calibration kept across SteamVR restarts, and when is a kept calibration no longer trusted? | Decides whether the user calibrates at the start of every session | — | — |
@@ -110,5 +110,5 @@ Links: [initial-calibration](./initial-calibration.md), [pose-fix](./pose-fix.md
 
 - [Product Design Document](../design.md)
 - [Specification](../../specification/calibration/calibration.md) — the correction, the correction stage and what is built
-- [Space Alignment Research](../../research/space-alignment.md) — candidate methods for the alignment during a session
+- [Space Alignment Research](../../research/space-alignment.md) — drift causes and the methods other tools use
 - [Space Calibrator Internals](../../research/space-calibrator-internals.md) — how the existing tool calibrates and applies the result

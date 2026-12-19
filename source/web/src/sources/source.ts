@@ -1,16 +1,15 @@
 import type { Frame, SessionInfo, TrackingSystem } from '../domain/types';
 
-/** Where the data comes from. The UI shows it, so that simulated or replayed data is never taken for live data. */
-export type SourceKind = 'simulated' | 'replay' | 'live';
+/** Where the data comes from. The UI shows it, so that simulated data is never taken for live data. */
+export type SourceKind = 'simulated' | 'live';
 
 export interface SourceStatus {
   /**
    * - `connecting`: started, no data yet;
    * - `running`: frames are arriving;
-   * - `unavailable`: the data cannot be had (VR runtime not running, file unreadable); `message` says why;
-   * - `ended`: the source has no more frames (end of a replay).
+   * - `unavailable`: the data cannot be had (VR runtime not running); `message` says why.
    */
-  readonly state: 'connecting' | 'running' | 'unavailable' | 'ended';
+  readonly state: 'connecting' | 'running' | 'unavailable';
   readonly message?: string;
 }
 
@@ -32,7 +31,7 @@ export interface PoseSourceListener {
 }
 
 /**
- * A stream of sessions and frames. The simulator, a replay and the live connection all implement it,
+ * A stream of sessions and frames. The simulator and the live connection both implement it,
  * and nothing downstream knows which one it is fed by, except through `kind`.
  */
 export interface PoseSource {

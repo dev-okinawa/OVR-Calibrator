@@ -2,24 +2,24 @@
 
 # OVR Calibrator
 
-**Calibration, recording and drift-free alignment for Lighthouse trackers used
-with a Quest or another inside-out headset in SteamVR.**
+**Space calibration, skeleton calibration and a quick pose fix for Lighthouse
+trackers used with a Quest or another inside-out headset in SteamVR.**
 
 <table>
   <tr>
     <th width="33%">Calibration</th>
-    <th width="33%">Recording</th>
-    <th width="33%">Drift-free</th>
+    <th width="33%">Skeleton</th>
+    <th width="33%">Pose fix</th>
   </tr>
   <tr>
     <td valign="top">Aligns the Lighthouse tracking space with the headset's: join a tracker to a controller, wave the pair, done.</td>
-    <td valign="top">Records what both tracking systems report to a file and replays it in the same 3D scene, to see when and how far they drifted apart.</td>
-    <td valign="top">Keeps the two spaces aligned for the whole session: no recalibration by hand, no tracker on the headset, no root.</td>
+    <td valign="top">Measures the body and where each tracker sits on it: stand in a T-pose and press both triggers twice, or press a button on the monitor.</td>
+    <td valign="top">Remembers a body pose right after the calibration and restores the alignment from it by one button when the spaces have drifted apart.</td>
   </tr>
   <tr>
     <td><sub>Runs in the interface; not applied to SteamVR yet</sub></td>
-    <td><sub>Works on live SteamVR data and on the simulator</sub></td>
-    <td><sub>Planned; the reason the project exists</sub></td>
+    <td><sub>Runs in the interface; the trigger gesture is not tried on hardware</sub></td>
+    <td><sub>Runs in the interface; not applied to SteamVR yet</sub></td>
   </tr>
 </table>
 
@@ -38,9 +38,10 @@ with a Quest or another inside-out headset in SteamVR.**
 </div>
 
 > [!WARNING]
-> Early development. Nothing aligns tracking spaces during a session on its own
-> yet, and nothing changes poses in SteamVR. Until the driver exists, calibrate in SteamVR
-> with [OpenVR Space Calibrator](https://github.com/hyblocker/OpenVR-SpaceCalibrator).
+> Early development. Nothing changes poses in SteamVR yet: the calibration and
+> the pose fix apply only to what the interface shows. Until the driver exists,
+> calibrate in SteamVR with
+> [OpenVR Space Calibrator](https://github.com/hyblocker/OpenVR-SpaceCalibrator).
 
 ## The Problem
 
@@ -81,27 +82,28 @@ physically are, and the calibration has to be repeated by hand.
 
 ## The Goal
 
-Both jobs in one tool: the initial calibration, made by waving a tracker joined
-to a controller, and keeping the two spaces aligned for the rest of the session,
-without a tracker mounted on the headset and without rooting it.
+Three jobs in one tool:
+
+1. the initial calibration, made by waving a tracker joined to a controller;
+2. the skeleton calibration: body proportions and where each tracker sits;
+3. the pose fix: a button that restores the alignment from a body pose
+   remembered right after the calibration, which is faster than calibrating
+   again.
 
 ```mermaid
 flowchart LR
   CAL["Calibrate once<br/>wave a tracker joined<br/>to a controller"]
+  POSE["Remember a pose<br/>standing, sitting, lying"]
   PLAY["Play<br/>trackers appear where<br/>they physically are"]
   DRIFT["The spaces<br/>drift apart"]
-  FIX["Re-align automatically<br/>not built yet"]
-  CAL --> PLAY --> DRIFT
-  DRIFT -.-> FIX
-  FIX -.-> PLAY
+  FIX["Pose fix<br/>take the pose,<br/>press its button"]
+  CAL --> POSE --> PLAY --> DRIFT --> FIX --> PLAY
   classDef hub fill:#1e3a5f,stroke:#7ec8e3,color:#fff
   classDef leaf fill:#2d2d44,stroke:#c9b1ff,color:#fff
   classDef ui fill:#3d2914,stroke:#ffb86c,color:#fff
-  classDef planned fill:#1a3320,stroke:#69ff94,color:#fff,stroke-dasharray:6 4
-  class CAL leaf
+  class CAL,POSE,FIX leaf
   class PLAY hub
   class DRIFT ui
-  class FIX planned
 ```
 
 Two tools that change device poses in SteamVR conflict, so OVR Calibrator is
@@ -111,11 +113,12 @@ meant to replace the calibration tool, not to run beside it.
 
 | Part | State |
 |---|---|
-| 3D scene: devices of both tracking systems, recording and replay, desynchronization figures, body skeleton | Works on live SteamVR data, simulated data and recordings |
+| 3D scene: devices of both tracking systems, desynchronization figures, body skeleton | Works on live SteamVR data and on simulated data |
 | Connection to SteamVR | The core reads devices, tracker roles and poses and serves them to the interface; run on a Quest 3 through Virtual Desktop with a VIVE Tracker 3.0 and base stations |
-| Initial calibration | Built in the interface and runs on the simulator; the correction applies only to what the interface shows, measures and records, not to SteamVR |
+| Initial calibration | Built in the interface and runs on the simulator; the correction applies only to what the interface shows and measures, not to SteamVR |
 | Pose fix | Built in the interface and runs on the simulator: a button restores the alignment from a body pose remembered right after the calibration; not tried on hardware, and it changes only what the interface shows |
-| Automatic alignment | Not started; the method depends on measurements the scene will make |
+| Skeleton calibration | Built in the interface and runs on the simulator: by a button on the monitor, or from the headset by a T-pose and two presses of both triggers; the trigger gesture is not tried on hardware |
+| Applying the correction to SteamVR | Not started; needs the native driver |
 
 First supported configuration: Quest 3 / 3S streamed with Virtual Desktop into
 SteamVR, SteamVR 2.0 base stations, Quest controllers, Vive trackers.
@@ -125,13 +128,12 @@ SteamVR, SteamVR 2.0 base stations, Quest controllers, Vive trackers.
 A background Node process, the core, reads device poses from SteamVR and serves
 them to a web interface over a local WebSocket. The interface shows both tracking
 systems in one 3D scene, computes the initial calibration and applies the
-correction to what it shows, measures and records. Applying it to SteamVR needs a
+correction to what it shows and measures. Applying it to SteamVR needs a
 native driver, which is not started. Dashed lines are the planned part.
 
 ```mermaid
 flowchart LR
   SIM["Simulator"]
-  REPLAY["Replay<br/>recording file"]
   VR["SteamVR<br/>headset, controllers, trackers"]
   CORE["Core<br/>Node, OpenVR through koffi"]
   subgraph WEB["Interface: React, three.js"]
@@ -142,7 +144,6 @@ flowchart LR
   end
   DRIVER["Driver<br/>native, not started"]
   SIM --> STAGE
-  REPLAY --> STAGE
   VR -- poses --> CORE
   CORE -- WebSocket --> STAGE
   STAGE -- raw --> CAL
@@ -157,19 +158,19 @@ flowchart LR
   classDef data fill:#1a3320,stroke:#69ff94,color:#fff
   classDef planned fill:#2d2d44,stroke:#c9b1ff,color:#fff,stroke-dasharray:6 4
   class STORE hub
-  class SIM,REPLAY,CORE,CAL,STAGE leaf
+  class SIM,CORE,CAL,STAGE leaf
   class UI ui
   class VR data
   class DRIVER planned
 ```
 
-The simulator, a replay of a recording and the live connection feed the same
+The simulator and the live connection feed the same
 pipeline, so the whole interface runs without VR hardware. More in
 [Architecture](docs/architecture/architecture.md).
 
 ## Getting Started
 
-Requires Node 24 and npm 11. All code is under `source/`.
+Requires Node 24 and npm 11. All product code is under `source/`.
 
 ```sh
 cd source
@@ -185,7 +186,9 @@ Trackers".
 Without VR hardware, choose Simulator under Source in Settings: a person with a
 headset, two controllers and three trackers in a room with two base stations. Its
 Simulator tab injects the faults the product deals with — drift of the Lighthouse
-space, jumps of the headset origin, tracking loss.
+space, jumps of the headset origin, tracking loss — and stands the person in a
+T-pose and presses both triggers, to try the skeleton calibration without a
+headset.
 
 Other commands, run from `source/`:
 
@@ -205,6 +208,7 @@ Other commands, run from `source/`:
 |---|---|
 | `source/web/` | The interface: Vite, TypeScript, React, three.js |
 | `source/core/` | The background process that talks to SteamVR |
+| `ui/` | The design workspace: the design kit, its Storybook and the UI contracts |
 | `docs/` | Design, specification, architecture and research |
 
 ## Documentation

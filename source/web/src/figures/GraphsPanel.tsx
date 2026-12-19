@@ -1,4 +1,4 @@
-import { formatClock, formatDegrees, formatMillimeters, type UiFloatingPanel, type UiTimeChart } from '@ai-designer/ui';
+import { formatDegrees, formatMillimeters, type UiFloatingPanel, type UiTimeChart } from '@ovr-calibrator/ui';
 import { useEffect, useRef, type Ref } from 'react';
 import { toMarkers, toTimeSeries, type ValueFormatters } from './chartData';
 import type { ChartSeries } from './chartSeries';
@@ -9,12 +9,6 @@ export interface GraphsPanelProps {
   readonly getSeries: () => readonly ChartSeries[];
   /** The current session time in seconds; null before the first frame. */
   readonly getTime: () => number | null;
-  /** Length of the replayed recording, seconds; null when the data is live or simulated. */
-  readonly replayDuration: number | null;
-  /** Time at which an interrupted recording ends, to mark the cut; null otherwise. */
-  readonly cutTime: number | null;
-  /** Seeks the replay; used when the user clicks a graph. */
-  readonly onSeek: (time: number) => void;
   /** What the chart says when there is nothing to draw. */
   readonly emptyMessage: string;
   /** Opens the pair choice; when set, the empty chart offers it as the next step. */
@@ -23,8 +17,8 @@ export interface GraphsPanelProps {
   readonly panelRef?: Ref<UiFloatingPanel>;
 }
 
-/** A live chart shows at least this much time, so that its first seconds do not stretch over the whole width. */
-const MIN_LIVE_SPAN_S = 30;
+/** The chart shows at least this much time, so that its first seconds do not stretch over the whole width. */
+const MIN_SPAN_S = 30;
 /** The series are read, compared and converted at most this often while data streams in. */
 const REBUILD_INTERVAL_MS = 250;
 
@@ -47,14 +41,11 @@ function sameSignature(a: readonly number[] | null, b: readonly number[]): boole
 
 /**
  * Distance, angle and strain on one time axis. The chart gets its data by reference on an animation frame, not
- * through React state; a click on the graph seeks while a recording is replayed.
+ * through React state.
  */
 export function GraphsPanel({
   getSeries,
   getTime,
-  replayDuration,
-  cutTime,
-  onSeek,
   emptyMessage,
   onChoosePair,
   onClose,
@@ -62,9 +53,9 @@ export function GraphsPanel({
 }: GraphsPanelProps) {
   const chartRef = useRef<UiTimeChart>(null);
   // Read by the animation loop, which must not restart when the parent renders.
-  const inputs = useRef({ getSeries, getTime, replayDuration, cutTime });
+  const inputs = useRef({ getSeries, getTime });
   useEffect(() => {
-    inputs.current = { getSeries, getTime, replayDuration, cutTime };
+    inputs.current = { getSeries, getTime };
   });
 
   useEffect(() => {
@@ -73,44 +64,29 @@ export function GraphsPanel({
     let frameId = 0;
     let lastSignature: number[] | null = null;
     let lastCheck = Number.NEGATIVE_INFINITY;
-    let lastCutTime: number | null | undefined;
 
     const tick = (now: number): void => {
-      const { getSeries: readSeries, getTime: readTime, replayDuration: duration, cutTime: cut } = inputs.current;
-      const time = readTime();
-      const cutChanged = cut !== lastCutTime;
-      if (now - lastCheck >= REBUILD_INTERVAL_MS || cutChanged) {
+      if (now - lastCheck >= REBUILD_INTERVAL_MS) {
         lastCheck = now;
+        const { getSeries: readSeries, getTime: readTime } = inputs.current;
         const series = readSeries();
         const next = signature(series);
-        if (cutChanged || !sameSignature(lastSignature, next)) {
+        if (!sameSignature(lastSignature, next)) {
           lastSignature = next;
-          lastCutTime = cut;
           chart.series = toTimeSeries(series, FORMATTERS);
-          chart.markers = toMarkers(series, cut);
-          chart.domain = [0, duration !== null ? Math.max(duration, 1) : Math.max(MIN_LIVE_SPAN_S, time ?? 0)];
+          chart.markers = toMarkers(series);
+          chart.domain = [0, Math.max(MIN_SPAN_S, readTime() ?? 0)];
         }
       }
-      const cursor = duration !== null ? time : null;
-      if (chart.cursor !== cursor) chart.cursor = cursor;
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
   }, []);
 
-  const eyebrow =
-    replayDuration !== null ? `Whole recording · ${formatClock(replayDuration)} · click a graph to seek` : 'Session so far';
-
   return (
-    <ui-floating-panel ref={panelRef} slot="wide-panel" heading="Graphs" eyebrow={eyebrow} closable onui-close={onClose}>
-      <ui-time-chart
-        ref={chartRef}
-        label="Session graphs"
-        seekable={replayDuration !== null}
-        emptyMessage={emptyMessage}
-        onui-seek={(event) => onSeek(event.detail.time)}
-      >
+    <ui-floating-panel ref={panelRef} slot="wide-panel" heading="Graphs" eyebrow="Session so far" closable onui-close={onClose}>
+      <ui-time-chart ref={chartRef} label="Session graphs" emptyMessage={emptyMessage}>
         {onChoosePair && (
           <div slot="empty" className={styles.emptyHint}>
             <ui-text variant="small" tone="muted">

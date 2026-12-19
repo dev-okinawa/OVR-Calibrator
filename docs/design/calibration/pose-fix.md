@@ -86,9 +86,6 @@ aligned, and press its button.
 - Desynchronization figures and skeleton — a pose fix keeps the reference of the
   figures and the skeleton fit, so the figures show what the fix achieved
   ([desync-figures](../scene/desync-figures.md), [skeleton](../scene/skeleton.md)).
-- Recording and replay — a replay cannot be corrected, so poses are neither
-  remembered nor applied in it. A recording does not store the remembered poses
-  ([recording-replay](../scene/recording-replay.md)).
 - Where the correction applies — a pose fix changes the same correction as the
   calibration, so it reaches SteamVR and the games when the calibration does
   ([calibration](./calibration.md), Current State).
@@ -107,7 +104,7 @@ aligned, and press its button.
 
 | State | What the user sees |
 |-------|--------------------|
-| Not available | Why: no data source, a replay, no calibration, the headset not tracking, or no Lighthouse tracker tracking. Remembering and applying are disabled |
+| Not available | Why: no data source, no calibration, the headset not tracking, or no Lighthouse tracker tracking. Remembering and applying are disabled |
 | No pose remembered | A hint to take a pose and remember it |
 | Poses remembered | A list: the name, the time it was remembered and the number of trackers, with Apply and Remove |
 | Applied | The name and the time, the turn in degrees, the distance the trackers moved and the distance of the body from the remembered pose, in millimeters |
@@ -159,7 +156,7 @@ Verifiable in a live session with the hardware named in Preconditions:
 | ID | Question | Why it matters | Proposed default | Answer |
 |----|----------|----------------|------------------|--------|
 | Q1 | How does the user remember and apply a pose while wearing the headset and holding the pose? | The desktop window is out of reach; the same question is open for the calibration ([initial-calibration](./initial-calibration.md) Q2) | — | — |
-| Q2 | How repeatable are a standing, a sitting and a lying pose, and which limit separates a repeated pose from another one? | Decides the accuracy the fix can reach and the value of the limit | Measure on recordings with a joined pair; 100 mm until then | — |
+| Q2 | How repeatable are a standing, a sitting and a lying pose, and which limit separates a repeated pose from another one? | Decides the accuracy the fix can reach and the value of the limit | Measure in live sessions with a joined pair; 100 mm until then | — |
 | Q3 | Does a pose fix correct the turn, or only the translation? | The turn is taken from the direction of the head, which the neck changes freely (E1); a recenter of the headset changes the turn, creep hardly does | Turn and translation; settle by the measurement of Q2 | — |
 | Q4 | Which trackers take part: every Lighthouse tracker that is tracking, or only those worn on the body? | A tracker lying in the room spoils the pose (E4); the product knows the body part of a tracker only when its role is set in SteamVR | Every tracker that is tracking | — |
 | Q5 | Does the vertical part of the fix need its own limit? | Both spaces share the floor and gravity, so a large vertical shift is more likely a changed pose than drift (E2) | Fit the full translation | — |
@@ -173,4 +170,4 @@ Verifiable in a live session with the hardware named in Preconditions:
 - [Calibration](./calibration.md) — shared rules and open items
 - [Initial Calibration](./initial-calibration.md) — the alignment a pose fix restores
 - [Skeleton](../scene/skeleton.md) — the body as the link between the two tracking systems
-- [Space Alignment Research](../../research/space-alignment.md) — candidate methods for the alignment during a session
+- [Space Alignment Research](../../research/space-alignment.md) — drift causes and the methods other tools use

@@ -7,6 +7,8 @@ commands are in `.claude/rules/toolchain.md`.
 |---|---|---|
 | Any code change | Type check, unit tests and production build | No errors; no new warnings in touched files |
 | Interface behavior changed | Run the development server on the simulator and look at the result in a browser | The interface shows what the design page describes |
+| Interface appearance changed | Compare the interface with the approved stories in the `ui/` Storybook | The interface matches the stories; nothing it shows lacks a story |
+| Design workspace `ui/` changed | The checks in `ui/.claude/rules/verification.md` | The kit and the stories pass that workspace's own checks |
 | Calibration or transform math changed | Automated test on synthetic or recorded pose data | The computed transform matches the expected one within the tolerance the spec states |
 | Behavior visible in the headset changed | Live-session scenario | Behavior matches the spec and the design acceptance criteria |
 | Stored profile or config format changed | Load a file written before the change | Existing files load or fail as documented |

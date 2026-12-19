@@ -1,5 +1,4 @@
-import type { IconName } from '@ai-designer/ui';
-import type { ReactNode } from 'react';
+import type { IconName } from '@ovr-calibrator/ui';
 import type { StageRoute } from './routes';
 import styles from './stage.module.css';
 
@@ -17,8 +16,6 @@ export interface TopToolsProps {
   /** The open panel; its button shows as pressed. */
   readonly route: StageRoute;
   readonly onTogglePanel: (route: StageRoute, opener: HTMLElement) => void;
-  /** The Record and Open recording buttons, which sit between Graphs and Settings. */
-  readonly recordingControls: ReactNode;
 }
 
 interface ToolButtonProps {
@@ -56,10 +53,10 @@ const VIEW_TOGGLES: readonly { readonly key: keyof ViewToggles; readonly icon: I
 ];
 
 /**
- * The top-right rows: the view toggles, then the panel buttons with the recording buttons between them.
+ * The top-right rows: the view toggles, then the panel buttons.
  * They are two groups, so the stage keeps them at the two ends of its row.
  */
-export function TopTools({ view, onViewChange, route, onTogglePanel, recordingControls }: TopToolsProps) {
+export function TopTools({ view, onViewChange, route, onTogglePanel }: TopToolsProps) {
   const panel = (target: StageRoute, label: string, icon: IconName) => (
     <ToolButton
       label={label}
@@ -88,7 +85,6 @@ export function TopTools({ view, onViewChange, route, onTogglePanel, recordingCo
         {panel('poses', 'Poses', 'fit')}
         {panel('measurements', 'Measurements', 'crosshair')}
         {panel('graphs', 'Graphs', 'wave')}
-        {recordingControls}
         {panel('settings', 'Settings', 'settings')}
       </div>
     </>

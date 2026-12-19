@@ -16,6 +16,10 @@ Turn the request into observable checks:
 - **Refactor:** the behavior that must stay identical, including every consumer of
   the changed code.
 
+A change to what the interface shows starts in the design workspace `ui/`
+(`.claude/rules/workflow.md`, Interface Design First): implement it in
+`source/web/` only from approved stories.
+
 ## Choose the execution path
 
 Use the lightweight path when all of the following hold:

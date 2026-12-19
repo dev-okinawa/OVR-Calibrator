@@ -15,7 +15,10 @@ The user sees a body skeleton in the scene, driven by the headset, the
 controllers and the worn trackers. The headset and controllers are tracked by one
 system and the trackers by the other, and one body connects them: where the
 skeleton cannot follow both, the trackers have moved away from the headset's
-space. The skeleton makes drift visible without any device pair joined together.
+space. The skeleton makes the misalignment visible without any device pair joined
+together, so the user can check a calibration or a pose fix. Its own calibration
+takes the body proportions and where each tracker sits on its body part from a
+standing pose.
 
 ---
 
@@ -46,26 +49,35 @@ space. The skeleton makes drift visible without any device pair joined together.
   placed by inverse kinematics, and the trackers drive no bone, since where each
   sits on the body is not known yet. No strain is shown before calibration.
 
+### Calibration
+
+- **R10** — The user calibrates the skeleton with a button in the interface,
+  standing straight while the spaces are aligned.
+- **R11** — The user calibrates the skeleton from inside the headset, without the
+  monitor: standing in a T-pose, both arms stretched out to the sides at shoulder
+  height, they press the triggers of both controllers together, twice in a row.
+- **R12** — Two presses of both triggers outside a T-pose change nothing. The
+  T-pose is what tells the gesture from triggers pressed in a game.
+- **R13** — The interface shows what the last gesture did: it calibrated the
+  skeleton, or it was refused because the body was not in a T-pose.
+
 ### Strain
 
 - **R7** — Where the skeleton cannot follow all its devices at once — a tracker
   farther from the head than the body allows, a leg longer than its bones, a foot
   below the floor — the affected bones are marked, and a strain figure shows by
   how much.
-- **R8** — Strain is shown as a current number and as a graph over time, live and
-  in replay.
+- **R8** — Strain is shown as a current number and as a graph over the session so
+  far.
 - **R9** — While a device the skeleton follows is marked "tracking lost" or
   "disconnected", its bone is placed by inverse kinematics and takes no part in
   the strain figure.
 
 ### Interaction with Other Features
 
-- A recording stores what the skeleton needs to be rebuilt in replay: the device
-  poses, the body-part assignment of each tracker and the bone lengths
-  ([recording-replay](./recording-replay.md)).
-- The [desynchronization figures](./desync-figures.md) measure drift exactly but
-  need a joined device pair. Strain is coarse and needs none. A session recorded
-  with both shows how well strain follows the true drift.
+- The [desynchronization figures](./desync-figures.md) measure how far the spaces
+  are apart exactly but need a joined device pair. Strain is coarse and needs
+  none, so it is the check of a calibration or a pose fix when no pair is joined.
 
 ---
 
@@ -77,6 +89,11 @@ space. The skeleton makes drift visible without any device pair joined together.
   pose; the arm then follows a wrong hand.
 - **E3** — A tracker that slips on its strap moves relative to its bone and
   produces strain that is not drift.
+- **E4** — A game uses the triggers, so the user can press both twice while
+  playing. With the arms anywhere but in a T-pose nothing happens; a T-pose with
+  two presses made in a game calibrates the skeleton again.
+- **E5** — While the headset or a controller is not tracking, the gesture is not
+  taken: the T-pose cannot be checked.
 
 ---
 
@@ -89,8 +106,11 @@ Verifiable in a live session with the hardware named in Preconditions:
 - **AC2** — With the spaces aligned, standing and walking keep strain near zero.
 - **AC3** — After the headset is recentered away from its place, strain rises and
   the affected bones are marked.
-- **AC4** — A replay of a recorded session shows the same skeleton and the same
-  strain graph.
+- **AC4** — Standing in a T-pose with a game running, two presses of both
+  triggers calibrate the skeleton: the interface shows the user's height and
+  "Calibrated by the triggers".
+- **AC5** — Two presses of both triggers with the arms down leave the skeleton as
+  it was, and the interface says the body was not in a T-pose.
 
 ---
 
@@ -100,8 +120,9 @@ Verifiable in a live session with the hardware named in Preconditions:
 |----|----------|----------------|------------------|--------|
 | Q1 | Which trackers are worn, and on which body parts? | Decides which bones follow a tracker and what strain can be measured | Waist and both feet | — |
 | Q2 | Where do the bone lengths come from: an entered height, or a pose the user holds at the moment the spaces are aligned? | Wrong lengths produce constant strain | A pose held at the reference moment, which also fixes where each tracker sits on its bone | — |
-| Q3 | Is the skeleton only a display and a drift indicator, or also an input to automatic alignment? | As an input it becomes part of the alignment method, with its own accuracy demands | Display and indicator first; its use for alignment is decided after strain is compared with true drift on recordings | — |
-| Q4 | Which amount of strain counts as drift rather than ordinary body motion? | Decides when the user is told the spaces have drifted | — ; to be taken from recordings | — |
+| Q4 | Which amount of strain counts as drift rather than ordinary body motion? | Decides when the user is told the spaces have drifted | — ; to be taken from measurements in live sessions | — |
+| Q5 | Does SteamVR report the triggers to the product while a game has the input focus, and which limits fit a real T-pose and a real double press? | Without the triggers the gesture does not exist in a game; wrong limits refuse a real T-pose or accept a pose from a game | The values of `skeletonGestureConfig.ts`, taken from the simulator | — |
+| Q6 | How does the user in the headset learn that the gesture calibrated the skeleton or was refused? | The result is shown only in the interface on the monitor | A haptic pulse of the controllers | — |
 
 ---
 
@@ -109,4 +130,4 @@ Verifiable in a live session with the hardware named in Preconditions:
 
 - [Scene](./scene.md) — shared rules and open items
 - [Space Alignment Research](../../research/space-alignment.md) — the skeleton fit
-  among the original method candidates
+  among the methods other tools use

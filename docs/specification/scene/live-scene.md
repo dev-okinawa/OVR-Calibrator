@@ -32,7 +32,7 @@ pose.
 | Server | `source/core/src/coreServer.ts` | WebSocket server; sends every client the hello, the latest status and session, then each frame |
 | Test stand-in | `source/core/src/fakeSteamvr.ts` | A simulated SteamVR in place of the OpenVR adapter, see Fake SteamVR below |
 | Application logic | `source/core/src/poller.ts` | Connects to SteamVR and retries, scans devices, reads poses at the poll rate, builds sessions and frames |
-| Adapter | `source/core/src/openvr.ts` | The only code that calls `openvr_api.dll` (koffi): init, shutdown, events, device properties, poses, play area |
+| Adapter | `source/core/src/openvr.ts` | The only code that calls `openvr_api.dll` (koffi): init, shutdown, events, device properties, poses, controller triggers, play area |
 | Math | `source/core/src/convert.ts` | Pure conversions from OpenVR values to project types: matrix to pose, class to role, tracking system, state, body part |
 | Adapter | `source/core/src/trackerRoles.ts` | Reads the tracker roles the user set in SteamVR from `steamvr.vrsettings` |
 | Protocol | `source/core/src/protocol.ts` | Message types and `PROTOCOL_VERSION`; the interface imports them |
@@ -56,6 +56,7 @@ Data Model). The core builds them as follows.
 | `DeviceInfo.name` | `Prop_ModelNumber_String` | |
 | `DeviceInfo.bodyPart` | class, `Prop_ControllerRoleHint_Int32`, tracker roles | HMD `head`; controller role 1 `left-hand`, 2 `right-hand`; a tracker by its SteamVR role: `TrackerRole_Waist` `waist`, `TrackerRole_Chest` `chest`, `TrackerRole_LeftFoot` `left-foot`, `TrackerRole_RightFoot` `right-foot`; absent otherwise |
 | `DeviceSample.state` | `bDeviceIsConnected`, `bPoseIsValid`, `eTrackingResult` | Not connected `disconnected`; connected, valid and `Running_OK` (200) `tracking`; otherwise `tracking-lost` |
+| `DeviceSample.triggerPressed` | `IVRSystem::GetControllerState`, `ulButtonPressed` | Controllers that are connected only: present and `true` while the bit of `k_EButton_SteamVR_Trigger` (33) is set; absent otherwise |
 | `DeviceSample.pose` | `mDeviceToAbsoluteTracking`, standing universe | The 3×4 row-major matrix as position and unit quaternion; the last valid pose while not tracking; null if never tracked |
 | `PlayArea` | `IVRChaperone::GetPlayAreaRect` | The four corners, in the tracking system of the HMD; none while the chaperone is not calibrated |
 | `SessionInfo.floorHeight` | — | 0: the standing universe puts the floor at y = 0 |
@@ -89,7 +90,7 @@ nothing.
 | `running` | SteamVR connected, frames flow | — |
 | `unavailable` | SteamVR not running, SteamVR running without a headset (`Init_HmdNotFound`), another init error, `openvr_api.dll` not found, or `IVRSystem_026` not offered | Says which, in words for the user |
 
-The protocol version is `PROTOCOL_VERSION` in `protocol.ts`, now 1. Any change
+The protocol version is `PROTOCOL_VERSION` in `protocol.ts`, now 2. Any change
 to a message increments it.
 
 ### Live Source
@@ -108,7 +109,7 @@ socket and cancels the retry.
 ### Session Store
 
 A status of `connecting` or `unavailable` clears the session and the latest frame,
-so that no stale pose is drawn, measured or recorded.
+so that no stale pose is drawn or measured.
 
 ### Core Launch
 
@@ -135,15 +136,15 @@ hardware.
 The person sways and turns near the middle of a 3 × 3 m play area and moves the
 arms and feet. Faults on a fixed schedule: the left foot tracker loses tracking
 from 15 to 17 s of every 20 s, and the right controller switches off from 24 to
-27 s of every 30 s. The two spaces are aligned; the simulator source covers
-misalignment and drift.
+27 s of every 30 s. No trigger is pressed. The two spaces are aligned; the
+simulator source covers misalignment, drift and trigger presses.
 
 ## UI
 
 | Component | Change |
 |-----------|--------|
-| `app/App.tsx` | The chosen source is `live` on launch; Settings switches between `live` and `simulated`; closing a replay returns to the chosen source |
-| `app/SettingsPanel.tsx` | The SteamVR option is enabled; the replay button names the source it returns to |
+| `app/App.tsx` | The chosen source is `live` on launch; Settings switches between `live` and `simulated` |
+| `app/SettingsPanel.tsx` | The SteamVR option is enabled |
 | `app/StatusChip.tsx` | `CONNECTING`, `LIVE`, or `NO SIGNAL` whose description is the status message (why SteamVR or the core is unavailable) |
 | `app/ScenePlates.tsx` | With the live source an unavailable status puts no plate over the scene: it is an ordinary wait, and the status chip says why; connecting and no devices still show their plates |
 
@@ -200,6 +201,10 @@ and serials. The core accepts no commands.
 
 - `IVRSystem_026` and its function table order are fixed in `openvr.ts`; a SteamVR
   that does not offer that version is reported as `unavailable`.
+- `GetControllerState` is the legacy input call. The core is a background
+  application, and whether SteamVR fills the button state for it while a game
+  has the input focus is not checked on hardware; when it does not, no
+  `triggerPressed` is sent and the skeleton's trigger gesture does nothing.
 - The protocol version is checked on every connection; an interface and a core
   from different builds fail as described above.
 - `steamvr.vrsettings` is read, never written.
@@ -211,6 +216,7 @@ Automated tests:
 | Test | Path | What it proves |
 |------|------|----------------|
 | Conversions | `source/core/src/convert.test.ts` | Matrix to pose, roles, tracking system, state and body part rules of the Data Model |
+| Poller | `source/core/src/poller.test.ts` | Connecting and retrying, devices that join later, the last pose kept while a device is lost, and `triggerPressed` on a controller only |
 | Tracker roles | `source/core/src/trackerRoles.test.ts` | Roles are read from a settings document by device path |
 | Core end to end | `source/core/src/coreServer.test.ts` | On the fake SteamVR a WebSocket client gets the hello, `running`, the session with body parts and tracking systems, and frames; a foreign Origin is refused |
 | Fake SteamVR | `source/core/src/fakeSteamvr.test.ts` | Devices track, and the scheduled faults give `tracking-lost` and `disconnected` |

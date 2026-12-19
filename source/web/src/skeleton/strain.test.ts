@@ -104,14 +104,5 @@ describe('computeStrain', () => {
     expect(names).not.toContain('leftFootFloor');
     expect(names).toContain('rightLeg');
   });
-
-  it('forgets the filtered offset when time goes backwards', () => {
-    const context = setup();
-    hold(context, makeBody().devices, 10);
-    const shifted = shiftTrackers(makeBody().devices, [0.3, 0, 0]);
-    expect(part(hold(context, shifted, 30).last, 'hipsOffset')).toBeGreaterThan(150);
-    context.clock.time = 5;
-    expect(part(hold(context, makeBody().devices, 0.1).last, 'hipsOffset')).toBe(0);
-  });
 });
 

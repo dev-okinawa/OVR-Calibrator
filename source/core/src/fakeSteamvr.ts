@@ -88,6 +88,7 @@ export function createFakeSteamvr(now: () => number): OpenvrSession {
   return {
     devices: () => [...DEVICES],
     poses: () => fakePoses(now()),
+    triggerPressed: () => false,
     quitRequested: () => false,
     playArea: () => [
       [-1.5, 0, -1.5],

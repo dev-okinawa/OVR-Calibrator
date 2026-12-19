@@ -2,12 +2,14 @@
 
 The stack is decided in ADR 0001: a web interface in `source/web/` (Vite,
 TypeScript, React, three.js), a Node core in `source/core/`, and a native driver
-later. The interface is built from the design kit's web components (ADR 0002). The alignment method is not chosen. Components and data flow are described
+later. The interface is built from the design kit's web components (ADR 0002). The product's scope is in ADR 0005. Components and data flow are described
 in `docs/architecture/architecture.md`.
 
 ## Source Layout
 
-All code is under `source/`. Feature code lives in the domain folder that owns it;
+All product code is under `source/`. The design kit's source, its Storybook and
+the UI contracts are in the design workspace `ui/` (ADR 0006), which follows its
+own rules (`ui/CLAUDE.md`). Feature code lives in the domain folder that owns it;
 in the interface these are the folders of `source/web/src/` listed in
 `docs/specification/scene/scene.md`. Put new code where ownership is clear, not in
 a broad folder because it is convenient. Create a new domain folder only when no

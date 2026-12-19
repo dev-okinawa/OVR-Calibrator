@@ -1,0 +1,50 @@
+{
+  "name": "@ovr-calibrator/ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A Lit UI kit and Storybook workspace for documentation-driven design.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "files": [
+    "dist",
+    "src/tokens/tokens.css",
+    "custom-elements.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./src/tokens/tokens.css",
+    "./custom-elements.json": "./custom-elements.json"
+  },
+  "customElements": "custom-elements.json",
+  "sideEffects": true,
+  "scripts": {
+    "dev": "storybook dev --port 6007 --host 127.0.0.1 --no-open --disable-telemetry",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && storybook build --disable-telemetry",
+    "build:kit": "tsc -p tsconfig.lib.json && vite build --config vite.browser.config.ts",
+    "manifest": "node scripts/manifest.mjs",
+    "exports": "node scripts/exports.mjs",
+    "stories:check": "node scripts/story-check.mjs",
+    "check": "npm run typecheck && node scripts/check-boundary.mjs && node scripts/check-prefix.mjs && node scripts/check-style-brief.mjs && node scripts/exports.mjs --check && node scripts/manifest.mjs --check",
+    "postinstall": "playwright install chromium",
+    "prepack": "npm run exports && npm run build:kit && npm run manifest"
+  },
+  "dependencies": {
+    "lit": "3.3.3"
+  },
+  "devDependencies": {
+    "@custom-elements-manifest/analyzer": "0.11.0",
+    "@playwright/mcp": "0.0.83",
+    "@storybook/addon-docs": "10.6.3",
+    "@storybook/web-components": "10.6.3",
+    "@storybook/web-components-vite": "10.6.3",
+    "storybook": "10.6.3",
+    "typescript": "7.0.2",
+    "vite": "8.3.4"
+  }
+}

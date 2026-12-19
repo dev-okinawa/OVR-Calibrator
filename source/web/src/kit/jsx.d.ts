@@ -2,7 +2,7 @@
 //
 // React 19 sets a prop as a DOM property when the element has that property, and adds a prop named `on` + event
 // name as an event listener for that exact name: `onui-change` listens to `ui-change`.
-import type { CloseReason, DeviceSelectDetail, SeekDetail, ValueChangeDetail } from '@ai-designer/ui';
+import type { CloseReason, DeviceSelectDetail, SeekDetail, ValueChangeDetail } from '@ovr-calibrator/ui';
 import type { LitElement } from 'lit';
 import type { HTMLAttributes, ReactNode, RefAttributes } from 'react';
 

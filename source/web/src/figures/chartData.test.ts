@@ -34,14 +34,10 @@ describe('toTimeSeries', () => {
 
 describe('toMarkers', () => {
   it('marks the first point of the reference and of the skeleton calibration', () => {
-    expect(toMarkers([distance, strain], null).map((marker) => marker.time)).toEqual([12, 20]);
-  });
-
-  it('adds the cut of an interrupted recording', () => {
-    expect(toMarkers([], 90)).toEqual([{ time: 90, label: 'Recording cut here', icon: 'warning' }]);
+    expect(toMarkers([distance, strain]).map((marker) => marker.time)).toEqual([12, 20]);
   });
 
   it('marks nothing for an empty series', () => {
-    expect(toMarkers([{ ...distance, points: [] }], null)).toEqual([]);
+    expect(toMarkers([{ ...distance, points: [] }])).toEqual([]);
   });
 });

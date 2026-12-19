@@ -1,5 +1,5 @@
 /* Design tokens come from the design kit; this file adds only page-wide rules. */
-@import '@ai-designer/ui/tokens.css';
+@import '@ovr-calibrator/ui/tokens.css';
 
 *,
 *::before,

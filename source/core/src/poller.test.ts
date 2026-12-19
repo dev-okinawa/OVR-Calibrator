@@ -18,6 +18,8 @@ class FakeVr implements OpenvrSession {
   rawPoses: RawPose[] = Array.from({ length: MAX_DEVICES }, () => ({ matrix: IDENTITY_AT(0, 0, 0), trackingResult: 1, valid: false, connected: false }));
   quit = false;
   closed = false;
+  /** Device indices whose trigger is pressed. */
+  pressed = new Set<number>();
   constructor() {
     this.track(0, 0, 1.6, 0);
   }
@@ -26,6 +28,9 @@ class FakeVr implements OpenvrSession {
   }
   poses(): RawPose[] {
     return this.rawPoses;
+  }
+  triggerPressed(index: number): boolean {
+    return this.pressed.has(index);
   }
   quitRequested(): boolean {
     return this.quit;
@@ -93,6 +98,24 @@ describe('Poller', () => {
     const lost = frames.at(-1)?.devices[0];
     assert.equal(lost?.state, 'tracking-lost');
     assert.deepEqual(lost?.pose?.position, [0, 1.6, 0]);
+    poller.stop();
+  });
+
+  it('marks a controller whose trigger is pressed, and no other device', async () => {
+    const vr = new FakeVr();
+    vr.rawDevices = [...vr.rawDevices, device(1, 2, 'LEFT', { controllerRoleHint: 1 })];
+    vr.track(1, -0.3, 1, 0);
+    // A headset reports no trigger even when SteamVR says so.
+    vr.pressed = new Set([0, 1]);
+    const { poller, frames } = setup([{ ok: true, session: vr }]);
+    poller.start();
+    await settle();
+    mock.timers.tick(100);
+    assert.equal(frames.at(-1)?.devices[0]?.triggerPressed, undefined);
+    assert.equal(frames.at(-1)?.devices[1]?.triggerPressed, true);
+    vr.pressed = new Set();
+    mock.timers.tick(100);
+    assert.equal('triggerPressed' in (frames.at(-1)?.devices[1] ?? {}), false);
     poller.stop();
   });
 

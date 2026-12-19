@@ -9,8 +9,9 @@
 
 ### Concept in One Sentence
 
-A utility that keeps the Lighthouse tracking space aligned with the tracking space
-of a headset that does not use Lighthouse, automatically and for the whole session.
+A utility that aligns the Lighthouse tracking space with the tracking space of a
+headset that does not use Lighthouse: it calibrates the two spaces, calibrates the
+body skeleton, and applies offsets that restore the alignment on a button.
 
 ### Problem
 
@@ -25,9 +26,20 @@ and the user has to stop and recalibrate by hand.
 
 ### Goal
 
-The spaces stay aligned without manual recalibration during a session, using only
-the devices of the first supported configuration. Whether this is continuous
-automatic alignment or another mechanism is not decided; see
+The product does three things, using only the devices of the first supported
+configuration:
+
+1. the **initial calibration** of the two tracking spaces;
+2. the **skeleton calibration**: the body proportions and where each tracker sits
+   on its body part, taken from a standing pose ([skeleton](./scene/skeleton.md));
+3. **applying offsets**: the **pose fix** restores the alignment from a remembered
+   body pose by a button ([pose fix](./calibration/pose-fix.md)).
+
+Everything else the product shows — the 3D scene, the simulator, the
+desynchronization figures of a device pair, the graphs and the skeleton strain —
+exists to do and to check these three things. The product does not align the
+spaces by itself during a session; when they drift apart, the user applies a pose
+fix or recalibrates. The drift causes and the methods other tools use are in
 [Space Alignment Research](../research/space-alignment.md).
 
 ---
@@ -48,18 +60,16 @@ Requirements: [initial calibration](./calibration/initial-calibration.md).
 ### Session
 
 After the initial calibration nothing is rigidly attached across the two tracking
-systems. The product keeps the spaces aligned from then on without the user
-repeating the calibration.
+systems, and the product does not align the spaces by itself. When the spaces have
+drifted apart, the user takes a body pose the product remembered right after the
+calibration and applies it with a button; the trackers return to where the pose
+had them. Requirements: [pose fix](./calibration/pose-fix.md). The user can also
+calibrate again.
 
-When the spaces have drifted apart, the user takes a body pose the product
-remembered right after the calibration and applies it with a button; the
-trackers return to where the pose had them. Requirements:
-[pose fix](./calibration/pose-fix.md).
+### Calibration and Offsets in One Product
 
-### Calibration and Alignment in One Product
-
-The product does both the initial calibration and the alignment during a session.
-Two tools that change device poses in SteamVR conflict with each other, so the
+The product does the initial calibration and applies the offsets itself. Two
+tools that change device poses in SteamVR conflict with each other, so the
 product does not rely on another tool for calibration once it changes poses
 itself.
 
@@ -72,8 +82,8 @@ Space Calibrator and the scene shows and measures the result.
 
 | Module | Description | Index |
 |--------|-------------|-------|
-| `calibration` | The initial calibration of the two tracking spaces and keeping them aligned during a session | [calibration/](./calibration/calibration.md) |
-| `scene` | 3D view of every tracked device in both tracking spaces, live and from recordings, with desynchronization figures | [scene/](./scene/scene.md) |
+| `calibration` | The initial calibration of the two tracking spaces and the pose fix that restores the alignment during a session | [calibration/](./calibration/calibration.md) |
+| `scene` | 3D view of every tracked device in both tracking spaces, with desynchronization figures, the skeleton and its calibration | [scene/](./scene/scene.md) |
 
 ---
 
@@ -102,14 +112,13 @@ Its requirements are in the [scene module](./scene/scene.md).
 
 | ID | Question or risk | Why it matters | Proposed default | Answer |
 |----|------------------|----------------|------------------|--------|
-| Q1 | Which headset, streaming software (Virtual Desktop, Steam Link, ALVR) and base station version (1.0 or 2.0) must be supported first? | Decides which alignment methods are possible; the camera method needs 2.0 base stations, the hand-tracking method depends on the streaming software | — | Quest 3 / 3S, Virtual Desktop, base stations 2.0; Quest controllers in the hands plus Vive trackers |
+| Q1 | Which headset, streaming software (Virtual Desktop, Steam Link, ALVR) and base station version (1.0 or 2.0) must be supported first? | Decides which setup the calibration, the skeleton calibration and the pose fix are built and tested for; the streaming software and the base station version affect what the runtime reports | — | Quest 3 / 3S, Virtual Desktop, base stations 2.0; Quest controllers in the hands plus Vive trackers |
 | Q2 | Has continuous calibration with a tracker mounted on the headset been tried, and what is unsatisfactory about it? | It already solves the stated problem; the answer defines how this product must differ | — | Not tried: there is no spare tracker to mount on the headset |
-| Q3 | Is the desynchronization a sudden jump or a gradual creep, and what precedes it? | A jump is fixed by detecting a shift of the headset origin; a creep needs continuous re-estimation | — | — |
 | Q4 | Is extra hardware on the headset acceptable? | Excludes or allows the head-mounted tracker method | No extra hardware on the head | No: there is no spare tracker |
-| Q5 | Is rooting the headset acceptable? | The only known camera-based method needs root on Quest | No root | — |
 
 ---
 
 ## Related Documents
 
-- [Space Alignment Research](../research/space-alignment.md) — prior art, drift causes, candidate methods
+- [Space Alignment Research](../research/space-alignment.md) — prior art, drift causes, methods other tools use
+- [ADR 0005](../architecture/decisions/0005-product-scope.md) — the product scope

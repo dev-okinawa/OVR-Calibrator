@@ -216,7 +216,7 @@ export class SceneController {
 
   private applyFrame(frame: Frame, session: SessionInfo): void {
     this.frame = frame;
-    // A replay can seek back: the old trail would be a line through time.
+    // A new source starts its time again: the old trail would be a line through time.
     if (frame.time < this.lastTime) this.trails.clear();
     this.lastTime = frame.time;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Frame, Pose, SessionInfo } from '../domain/types';
+import type { Pose } from '../domain/types';
 import { PairFigures } from '../figures/pairFigures';
 import { quatAngleBetween } from '../math/quat';
 import { vec3Distance } from '../math/vec3';
@@ -8,7 +8,6 @@ import { DEVICE_IDS } from '../sources/simulator/model';
 import type { SimulatorOptions } from '../sources/simulator/model';
 import { createSimulatorPairGesture } from '../sources/simulator/simulatorPairGesture';
 import { createSimulatorSource } from '../sources/simulator/simulatorSource';
-import type { PoseSource, PoseSourceListener, SourceKind } from '../sources/source';
 import { SessionStore } from '../state/sessionStore';
 import { CalibrationController } from './calibrationController';
 import type { CalibrationPhase } from './calibrationController';
@@ -341,43 +340,6 @@ describe('CalibrationController', () => {
     env.runUntil(['done']);
     // About 18 s of frames at 60 Hz; whole seconds and whole percents are far fewer.
     expect(publishes).toBeLessThan(250);
-  });
-
-  it('is blocked on a replay and its stage refuses a correction', () => {
-    const store = new SessionStore();
-    const stage = new CorrectionStage();
-    const figures = new PairFigures(store);
-    const skeleton = new SkeletonStrain(store);
-    const controller = new CalibrationController({ store, stage, figures, skeleton });
-    const session: SessionInfo = {
-      devices: [
-        { id: 'c', role: 'controller', trackingSystem: 'headset', name: 'C', serial: '1' },
-        { id: 't', role: 'tracker', trackingSystem: 'lighthouse', name: 'T', serial: '2' },
-      ],
-      playAreas: [],
-      floorHeight: 0,
-    };
-    const frame: Frame = {
-      time: 0,
-      devices: [
-        { id: 'c', state: 'tracking', pose: { position: [0, 0, 0], rotation: [0, 0, 0, 1] } },
-        { id: 't', state: 'tracking', pose: { position: [0, 0, 0], rotation: [0, 0, 0, 1] } },
-      ],
-    };
-    const replay: PoseSource = {
-      kind: 'replay' as SourceKind,
-      start(listener: PoseSourceListener) {
-        listener.onStatus({ state: 'running' });
-        listener.onSession(session);
-        listener.onFrame(frame);
-      },
-      stop() {},
-    };
-    store.attach(stage.wrap(replay));
-    controller.choosePair('c', 't');
-    expect(controller.getSnapshot().blocked).toEqual({ reason: 'replay' });
-    expect(controller.start()).toBe(false);
-    expect(stage.apply({ position: [0, 0, 0], rotation: [0, 0, 0, 1] })).toBe(false);
   });
 
   it('stops listening after dispose', () => {

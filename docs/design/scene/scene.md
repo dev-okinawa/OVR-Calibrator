@@ -6,8 +6,9 @@ code-anchor: source/web
 
 # Design — Scene
 
-A 3D view of every tracked device in both tracking spaces, live and from
-recordings, with figures that show how far the spaces have drifted apart.
+A 3D view of every tracked device in both tracking spaces, with figures that show
+how far the spaces are apart, to do and to check the calibration, the skeleton
+calibration and the pose fix.
 
 **Layer:** `design`
 
@@ -18,7 +19,6 @@ recordings, with figures that show how far the spaces have drifted apart.
 | Child | Kind | Description | Doc |
 |-------|------|-------------|-----|
 | `live-scene` | leaf | The live 3D view in a desktop window | [live-scene](./live-scene.md) |
-| `recording-replay` | leaf | Recording a session to a file and replaying it | [recording-replay](./recording-replay.md) |
 | `desync-figures` | leaf | Distance and angle drift of a rigidly attached device pair, with a graph | [desync-figures](./desync-figures.md) |
 | `skeleton` | leaf | A body skeleton driven by headset, controllers and trackers, with a strain figure that reveals drift | [skeleton](./skeleton.md) |
 | `headset-view` | leaf | The same scene inside the headset | [headset-view](./headset-view.md) |
@@ -42,16 +42,15 @@ recordings, with figures that show how far the spaces have drifted apart.
   "tracking lost". A device that disconnects is marked "disconnected". The two
   marks look different. A device that returns resumes without restarting the
   scene.
-- **R5** — Live view and replay draw the same content the same way: devices,
-  marks, trails and figures.
+- **R5** — A live and a simulated source draw the same content the same way:
+  devices, marks, trails and figures. The kind of source is visible at all times.
 
 ### Current State (as built)
 
-The live scene, recording and replay, the desynchronization figures and the
-skeleton are built and run on a simulated data source and on recordings. The
-interface follows the designer's Stage layout. When the product's own correction
-is applied, the scene shows the poses after it. The connection to SteamVR is not
-built, so nothing has been run with real devices.
+The live scene, the desynchronization figures and the skeleton are built and run
+on live SteamVR data (on a Quest 3 through Virtual Desktop) and on a simulated data
+source. The interface follows the designer's Stage layout. When the product's own
+correction is applied, the scene shows the poses after it.
 The headset view is not built. Details are in the
 [specification](../../specification/scene/scene.md).
 
@@ -72,13 +71,10 @@ The headset view is not built. Details are in the
 flowchart TB
   subgraph MOD["scene"]
     LIVE["live-scene<br/>devices, bounds, trails"]
-    REC["recording-replay<br/>session file"]
     FIG["desync-figures<br/>pair drift, graph"]
     SKEL["skeleton<br/>bones, strain"]
     HMD["headset-view<br/>scene inside VR"]
   end
-  LIVE --> REC
-  REC --> LIVE
   LIVE --> FIG
   LIVE --> SKEL
   LIVE --> HMD
@@ -86,13 +82,12 @@ flowchart TB
   classDef leaf fill:#2d2d44,stroke:#c9b1ff,color:#fff
   classDef ui fill:#3d2914,stroke:#ffb86c,color:#fff
   class LIVE hub
-  class REC,FIG,SKEL leaf
+  class FIG,SKEL leaf
   class HMD ui
 ```
 
-Links: [live-scene](./live-scene.md), [recording-replay](./recording-replay.md),
-[desync-figures](./desync-figures.md), [skeleton](./skeleton.md),
-[headset-view](./headset-view.md).
+Links: [live-scene](./live-scene.md), [desync-figures](./desync-figures.md),
+[skeleton](./skeleton.md), [headset-view](./headset-view.md).
 
 ---
 

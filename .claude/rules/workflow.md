@@ -30,6 +30,26 @@ Update known documentation gaps before dependent code changes. If code and
 documentation disagree, establish the intended behavior: correct a code defect or
 revise an inaccurate specification using the available evidence and user decisions.
 
+## Interface Design First
+
+The interface is designed in the design workspace `ui/` and reviewed in its
+Storybook before it is implemented in `source/web/` (ADR 0006). A change that
+adds or changes what the user sees — a screen, a panel, a state, a kit element,
+layout or style — goes in this order:
+
+1. Design it in `ui/` by that workspace's own rules (`ui/CLAUDE.md`,
+   `ui/.claude/`): the kit elements, the stories of the screen with its states,
+   and the UI contract and handoff in `ui/docs/ui/`.
+2. Give the user the Storybook links. Implementation starts after the user
+   approves the stories, unless they asked to skip the review.
+3. Vendor the built kit when it changed (`.claude/rules/toolchain.md`).
+4. Implement in `source/web/` from kit elements, following the UI contract.
+
+Implementation does not invent appearance: when an element, a state or a layout
+is missing from the design, go back to step 1. Changes that show nothing new —
+logic, data, wiring, or a defect where the interface differs from its story —
+need no design step.
+
 ## Verification
 
 Define observable success criteria before implementing and tie each step to a

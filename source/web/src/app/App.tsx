@@ -1,4 +1,4 @@
-import type { UiFloatingPanel, UiToastRegion } from '@ai-designer/ui';
+import type { UiFloatingPanel } from '@ovr-calibrator/ui';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { CalibrationLeaveDialog } from '../calibration/CalibrationLeaveDialog';
 import { CalibrationPanel, type CalibrationDevice } from '../calibration/CalibrationPanel';
@@ -6,30 +6,21 @@ import { CalibrationRemoveDialog } from '../calibration/CalibrationRemoveDialog'
 import { PoseFixPanel } from '../calibration/PoseFixPanel';
 import { GraphsPanel } from '../figures/GraphsPanel';
 import type { PairDevice } from '../figures/FiguresPanel';
-import type { Recording } from '../recording/format';
-import { RecordingDialogs } from '../recording/RecordingDialogs';
-import { RecordingPanel } from '../recording/RecordingPanel';
-import { formatRecordedAt, recordingDuration } from '../recording/recordingSummary';
-import { ReplayBar } from '../recording/ReplayBar';
-import { useRecordingFlow } from '../recording/useRecordingFlow';
 import type { SceneLayer } from '../scene/layer';
 import { SceneView, type SceneOptions } from '../scene/SceneView';
 import { createLiveSource, DEFAULT_CORE_URL } from '../sources/live/liveSource';
-import { createReplaySource, type ReplaySource } from '../sources/replay/replaySource';
 import type { PoseSource } from '../sources/source';
 import { createSimulatorPairGesture } from '../sources/simulator/simulatorPairGesture';
 import { createSimulatorSource, type SimulatorSource } from '../sources/simulator/simulatorSource';
 import { DeviceDock } from './DeviceDock';
 import { DeviceMark } from './DeviceMark';
 import { deviceViews } from '../scene/deviceView';
-import { recordFiguresState, replayFiguresState } from './figuresAnnotations';
 import { MeasurementsPanel } from './MeasurementsPanel';
 import { ProductPlate } from './ProductPlate';
 import { ROUTE_TITLES, type StageRoute } from './routes';
 import { ScenePlates } from './ScenePlates';
-import { attachSource, calibration, figures, poseFix, recorder, skeleton, skeletonLayer, store } from './services';
+import { attachSource, calibration, figures, poseFix, skeleton, skeletonGesture, skeletonLayer, store } from './services';
 import { SettingsPanel, SOURCE_NAMES, type ChosenSource } from './SettingsPanel';
-import { recordSkeletonState, replaySkeletonState } from './skeletonAnnotations';
 import { StatusChip } from './StatusChip';
 import { TopTools, type ViewToggles } from './TopTools';
 import { useAnnouncer } from './useAnnouncer';
@@ -38,8 +29,7 @@ import styles from './stage.module.css';
 
 type ActiveSource =
   | { readonly kind: 'live'; readonly source: PoseSource }
-  | { readonly kind: 'simulated'; readonly source: SimulatorSource }
-  | { readonly kind: 'replay'; readonly source: ReplaySource };
+  | { readonly kind: 'simulated'; readonly source: SimulatorSource };
 
 const CORE_URL: string = import.meta.env.VITE_CORE_URL ?? DEFAULT_CORE_URL;
 
@@ -56,7 +46,6 @@ const SCENE_LAYERS: readonly SceneLayer[] = [skeletonLayer];
 const NO_IDS: readonly string[] = [];
 
 const getTime = (): number | null => store.frame?.time ?? null;
-const ignoreSeek = (): void => undefined;
 
 export function App() {
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot);
@@ -82,10 +71,6 @@ export function App() {
 
   // Opening the application starts the live connection to SteamVR.
   const [chosenSource, setChosenSource] = useState<ChosenSource>('live');
-  const recorderSnapshot = useSyncExternalStore(recorder.subscribe, recorder.getSnapshot);
-  // The recording being replayed; null means the chosen source is active.
-  const [replayRecording, setReplayRecording] = useState<Recording | null>(null);
-  const [replayFileName, setReplayFileName] = useState('');
   const [active, setActive] = useState<ActiveSource | null>(null);
   // Counts source changes: panels with state of their own start afresh with each source.
   const [sourceEpoch, setSourceEpoch] = useState(0);
@@ -95,29 +80,13 @@ export function App() {
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
 
   const panelRef = useRef<UiFloatingPanel>(null);
-  const toastRef = useRef<UiToastRegion>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const previousRoute = useRef(route);
-
-  const flow = useRecordingFlow(recorder, {
-    onSaved: (fileName) => {
-      toastRef.current?.add({ message: `Recording saved as ${fileName}`, tone: 'positive' });
-      announce(`Recording saved as ${fileName}`);
-    },
-    onOpen: (recording, fileName) =>
-      askBeforeLeaving(() => {
-        setReplayFileName(fileName);
-        setReplayRecording(recording);
-      }),
-  });
 
   useEffect(() => {
     figures.clearPair();
     let next: ActiveSource;
-    if (replayRecording) {
-      next = { kind: 'replay', source: createReplaySource(replayRecording) };
-      calibration.setPairGesture(null);
-    } else if (chosenSource === 'live') {
+    if (chosenSource === 'live') {
       next = { kind: 'live', source: createLiveSource({ url: CORE_URL }) };
       calibration.setPairGesture(null);
     } else {
@@ -125,28 +94,15 @@ export function App() {
       next = { kind: 'simulated', source };
       calibration.setPairGesture(createSimulatorPairGesture(source.controls));
     }
-    const stopFigures = replayRecording ? replayFiguresState(replayRecording, store, figures) : null;
-    const stopSkeleton = replayRecording ? replaySkeletonState(replayRecording, store, skeleton) : null;
     attachSource(next.source);
     setActive(next);
     setSourceEpoch((epoch) => epoch + 1);
     setSelectedDeviceId(null);
     return () => {
-      stopFigures?.();
-      stopSkeleton?.();
       store.detach();
       setActive(null);
     };
-  }, [replayRecording, chosenSource]);
-
-  useEffect(() => {
-    const stopFigures = recordFiguresState(figures, recorder);
-    const stopSkeleton = recordSkeletonState(skeleton, recorder);
-    return () => {
-      stopFigures();
-      stopSkeleton();
-    };
-  }, []);
+  }, [chosenSource]);
 
   useEffect(() => skeletonLayer.setVisible(view.skeleton), [view.skeleton]);
 
@@ -189,7 +145,6 @@ export function App() {
 
   const session = snapshot.session;
   const devices = useMemo(() => deviceViews(session?.devices ?? [], snapshot.deviceStates), [session, snapshot.deviceStates]);
-  const replaying = active?.kind === 'replay' ? active.source.recording : null;
 
   const highlightDeviceIds = useMemo(() => {
     const ids = figuresSnapshot.pair ? [figuresSnapshot.pair.deviceIdA, figuresSnapshot.pair.deviceIdB] : [];
@@ -259,12 +214,6 @@ export function App() {
     else openPanel(target, opener);
   };
 
-  const closeReplay = (): void => {
-    setReplayRecording(null);
-    announce(`Replay closed. Source: ${SOURCE_NAMES[chosenSource]}`);
-    requestAnimationFrame(() => document.querySelector<HTMLElement>('ui-status-chip-part[data-open="settings"]')?.focus());
-  };
-
   const toggleDevice = (deviceId: string, selected: boolean): void =>
     setSelectedDeviceId((current) => (selected ? deviceId : current === deviceId ? null : current));
 
@@ -274,11 +223,9 @@ export function App() {
   };
 
   let graphsEmptyMessage = 'Set a reference or calibrate the skeleton to start the graphs.';
-  let canChoosePair = replaying === null;
+  let canChoosePair = true;
   const tracking = devices.some((device) => device.info.role !== 'base-station' && device.state === 'tracking');
-  if (replaying) {
-    graphsEmptyMessage = 'The recording holds no pair reference and no skeleton calibration.';
-  } else if (!tracking) {
+  if (!tracking) {
     graphsEmptyMessage = 'Graphs start when devices are tracked.';
     canChoosePair = false;
   } else if (pairDevices.every((d) => d.system !== 'headset') || pairDevices.every((d) => d.system !== 'lighthouse')) {
@@ -287,13 +234,10 @@ export function App() {
   }
 
   const status = snapshot.status;
-  let recordBlockedReason: string | null = null;
-  if (replaying) recordBlockedReason = 'Close the replay to record';
-  else if (status?.state !== 'running') recordBlockedReason = 'Wait for the data source';
 
   return (
     <>
-      <ui-stage label="3D scene of the session" panelLabel={ROUTE_TITLES[route]} widePanelLabel="Graphs" aboveBottomLabel="Notices and replay">
+      <ui-stage label="3D scene of the session" panelLabel={ROUTE_TITLES[route]} widePanelLabel="Graphs">
         <div className={styles.scene}>
           <SceneView
             store={store}
@@ -317,11 +261,6 @@ export function App() {
           drift={figuresSnapshot}
           sourceKind={snapshot.sourceKind}
           sourceStatus={status}
-          replay={
-            replaying
-              ? { fileName: replayFileName, recordedAt: formatRecordedAt(replaying.createdAt), durationSeconds: recordingDuration(replaying) }
-              : null
-          }
           onOpen={openPanel}
         />
         <TopTools
@@ -329,7 +268,6 @@ export function App() {
           onViewChange={(key, value) => setView((current) => ({ ...current, [key]: value }))}
           route={route}
           onTogglePanel={togglePanel}
-          recordingControls={<RecordingPanel recorder={recorder} flow={flow} recordBlockedReason={recordBlockedReason} />}
         />
 
         {route === 'calibration' && (
@@ -347,7 +285,6 @@ export function App() {
               navigate('scene');
             }}
             onRequestLeave={askBeforeLeaving}
-            onCloseReplay={closeReplay}
             onAnnounce={announce}
             panelRef={panelRef}
           />
@@ -361,8 +298,8 @@ export function App() {
             panelRef={panelRef}
             figures={figures}
             skeleton={skeleton}
+            skeletonGesture={skeletonGesture}
             devices={pairDevices}
-            replay={replaying !== null}
             getTime={getTime}
             onAnnounce={announce}
             onClose={() => navigate('scene')}
@@ -373,21 +310,18 @@ export function App() {
             panelRef={panelRef}
             simulatorControls={active?.kind === 'simulated' ? active.source.controls : null}
             source={chosenSource}
-            recording={recorderSnapshot.isRecording}
             onSourceChange={(next) =>
               askBeforeLeaving(() => {
                 setChosenSource(next);
                 announce(`Source: ${SOURCE_NAMES[next]}`);
               })
             }
-            replay={replaying !== null}
             trailsOn={view.trails}
             trailSeconds={trailSeconds}
             onTrailSeconds={setTrailSeconds}
             calibrated={calibrationSnapshot.result !== null}
             onRemoveCalibration={() => setRemoveOpen(true)}
             onResetView={() => setResetViewSignal((signal) => signal + 1)}
-            onCloseReplay={closeReplay}
             onClose={() => navigate('scene')}
           />
         )}
@@ -396,25 +330,12 @@ export function App() {
             panelRef={panelRef}
             getSeries={getGraphSeries}
             getTime={getTime}
-            replayDuration={replaying ? recordingDuration(replaying) : null}
-            cutTime={replaying?.truncated ? recordingDuration(replaying) : null}
-            onSeek={active?.kind === 'replay' ? active.source.controls.seek : ignoreSeek}
             emptyMessage={graphsEmptyMessage}
             onChoosePair={canChoosePair ? chooseGraphPair : null}
             onClose={() => navigate('scene')}
           />
         )}
 
-        <ui-toast-region ref={toastRef} slot="above-bottom" placement="inline" />
-        {active?.kind === 'replay' && (
-          <ReplayBar
-            controls={active.source.controls}
-            interrupted={active.source.recording.truncated}
-            recordedAt={formatRecordedAt(active.source.recording.createdAt)}
-            onClose={closeReplay}
-            closeLabel="Back to simulator"
-          />
-        )}
 
         <DeviceDock
           devices={devices}
@@ -425,7 +346,6 @@ export function App() {
         />
       </ui-stage>
 
-      <RecordingDialogs flow={flow} />
       <CalibrationLeaveDialog
         open={pendingLeave !== null}
         onKeep={() => {
