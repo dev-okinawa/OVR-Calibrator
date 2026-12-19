@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { CalibrationLeaveDialog } from '../calibration/CalibrationLeaveDialog';
 import { CalibrationPanel, type CalibrationDevice } from '../calibration/CalibrationPanel';
 import { CalibrationRemoveDialog } from '../calibration/CalibrationRemoveDialog';
+import { PoseFixPanel } from '../calibration/PoseFixPanel';
 import { GraphsPanel } from '../figures/GraphsPanel';
 import type { PairDevice } from '../figures/FiguresPanel';
 import type { Recording } from '../recording/format';
@@ -26,7 +27,7 @@ import { MeasurementsPanel } from './MeasurementsPanel';
 import { ProductPlate } from './ProductPlate';
 import { ROUTE_TITLES, type StageRoute } from './routes';
 import { ScenePlates } from './ScenePlates';
-import { attachSource, calibration, figures, recorder, skeleton, skeletonLayer, store } from './services';
+import { attachSource, calibration, figures, poseFix, recorder, skeleton, skeletonLayer, store } from './services';
 import { SettingsPanel, SOURCE_NAMES, type ChosenSource } from './SettingsPanel';
 import { recordSkeletonState, replaySkeletonState } from './skeletonAnnotations';
 import { StatusChip } from './StatusChip';
@@ -350,6 +351,9 @@ export function App() {
             onAnnounce={announce}
             panelRef={panelRef}
           />
+        )}
+        {route === 'poses' && (
+          <PoseFixPanel key={sourceEpoch} panelRef={panelRef} poseFix={poseFix} onAnnounce={announce} onClose={() => navigate('scene')} />
         )}
         {route === 'measurements' && (
           <MeasurementsPanel

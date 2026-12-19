@@ -1,5 +1,6 @@
 import { CalibrationController } from '../calibration/calibrationController';
 import { CorrectionStage } from '../calibration/correctionStage';
+import { PoseFixController } from '../calibration/poseFixController';
 import { resetMeasurementsOnCorrectionChange } from '../calibration/resetMeasurementsOnCorrectionChange';
 import { PairFigures } from '../figures/pairFigures';
 import { Recorder } from '../recording/recorder';
@@ -31,7 +32,10 @@ export const stage = new CorrectionStage();
 /** The initial calibration of the Lighthouse space against the headset's. */
 export const calibration = new CalibrationController({ store, stage, figures, skeleton });
 
-// A reference and a skeleton fit belong to one correction: drop them whenever it changes.
+/** Remembered body poses, and the correction a pose gives when the body is in it again. */
+export const poseFix = new PoseFixController({ store, stage });
+
+// A reference and a skeleton fit belong to one alignment: drop them whenever a correction is applied or removed.
 resetMeasurementsOnCorrectionChange(stage, figures, skeleton);
 
 /** Attaches a source to the store through the correction stage; use it instead of `store.attach`. */

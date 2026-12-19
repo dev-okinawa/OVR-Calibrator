@@ -50,8 +50,10 @@ Until the core and the driver exist, the interface computes the initial
 calibration and applies the correction to the poses it shows, measures and
 records, through `CorrectionStage` between the source and the session store
 ([ADR 0003](./decisions/0003-calibration-in-the-interface.md),
-[calibration specification](../specification/calibration/calibration.md)). The
-alignment during a session is not built.
+[calibration specification](../specification/calibration/calibration.md)). During
+a session the user restores the alignment from a remembered body pose
+([pose fix](../specification/calibration/pose-fix.md)); alignment without a user
+action is not built.
 
 ## Data Flow
 

@@ -26,8 +26,9 @@ Calibrator and the product only observes.
 The stack is chosen (ADR 0001): a web interface, a Node core, a native driver
 later. The 3D scene in `source/web/` works on live SteamVR data through the core
 in `source/core/` (run on a Quest 3 through Virtual Desktop), on a simulated data source and
-on recordings. The initial calibration runs in the interface; alignment during a
-session is not started. The alignment method is not chosen; it depends on
+on recordings. The initial calibration runs in the interface, and so does the
+pose fix, which restores the alignment from a remembered body pose by a button;
+automatic alignment during a session is not started. Its method is not chosen; it depends on
 measurements the scene will make.
 
 ## Where to Look

@@ -85,6 +85,7 @@ export function TopTools({ view, onViewChange, route, onTogglePanel, recordingCo
         ))}
       </div>
       <div slot="top-end" className={styles.tools} role="group" aria-label="Session">
+        {panel('poses', 'Poses', 'fit')}
         {panel('measurements', 'Measurements', 'crosshair')}
         {panel('graphs', 'Graphs', 'wave')}
         {recordingControls}

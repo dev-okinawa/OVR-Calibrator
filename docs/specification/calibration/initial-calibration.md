@@ -37,7 +37,7 @@ All paths are under `source/web/src/`.
 | Test data | `calibration/pairFixtures.ts` | Seeded synthetic samples of a joined pair |
 | Interface | `calibration/pairGesture.ts` | `PairGesture`: what the user's hands do, implemented only by the simulator |
 | Interface | `calibration/measurementTargets.ts` | `ReferenceTarget` (figures) and `SkeletonFitter` (skeleton), the measurements the Done options set |
-| Logic | `calibration/resetMeasurementsOnCorrectionChange.ts` | Clears the reference and the skeleton fit when the correction changes ([calibration](./calibration.md)) |
+| Logic | `calibration/resetMeasurementsOnCorrectionChange.ts` | Clears the reference and the skeleton fit when a new alignment starts ([calibration](./calibration.md)) |
 | Logic | `calibration/calibrationController.ts` | State machine, snapshot, commands |
 | UI | `calibration/CalibrationPanel.tsx` | The panel in the stage's `panel` slot |
 | Adapter | `sources/simulator/simulatorPairGesture.ts` | `PairGesture` over `SimulatorControls` |

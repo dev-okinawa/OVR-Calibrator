@@ -38,8 +38,8 @@ with a Quest or another inside-out headset in SteamVR.**
 </div>
 
 > [!WARNING]
-> Early development. Nothing aligns tracking spaces during a session yet, and
-> nothing changes poses in SteamVR. Until the driver exists, calibrate in SteamVR
+> Early development. Nothing aligns tracking spaces during a session on its own
+> yet, and nothing changes poses in SteamVR. Until the driver exists, calibrate in SteamVR
 > with [OpenVR Space Calibrator](https://github.com/hyblocker/OpenVR-SpaceCalibrator).
 
 ## The Problem
@@ -114,6 +114,7 @@ meant to replace the calibration tool, not to run beside it.
 | 3D scene: devices of both tracking systems, recording and replay, desynchronization figures, body skeleton | Works on live SteamVR data, simulated data and recordings |
 | Connection to SteamVR | The core reads devices, tracker roles and poses and serves them to the interface; run on a Quest 3 through Virtual Desktop with a VIVE Tracker 3.0 and base stations |
 | Initial calibration | Built in the interface and runs on the simulator; the correction applies only to what the interface shows, measures and records, not to SteamVR |
+| Pose fix | Built in the interface and runs on the simulator: a button restores the alignment from a body pose remembered right after the calibration; not tried on hardware, and it changes only what the interface shows |
 | Automatic alignment | Not started; the method depends on measurements the scene will make |
 
 First supported configuration: Quest 3 / 3S streamed with Virtual Desktop into

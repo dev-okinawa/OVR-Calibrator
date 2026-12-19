@@ -38,6 +38,15 @@ describe('resetMeasurementsOnCorrectionChange', () => {
     expect(calls).toEqual([]);
   });
 
+  it('keeps both when a pose fix adjusts the correction', () => {
+    const { stage, calls } = setup();
+    stage.apply(POSE_A);
+    calls.length = 0;
+    expect(stage.adjust(POSE_B)).toBe(true);
+    expect(stage.getSnapshot().headsetFromLighthouse).toBe(POSE_B);
+    expect(calls).toEqual([]);
+  });
+
   it('clears when a new source drops the correction', () => {
     const { stage, calls, source } = setup();
     stage.apply(POSE_A);

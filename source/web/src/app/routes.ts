@@ -1,12 +1,13 @@
 // The open panel is part of the address, so back, forward and reload keep it.
 
-export type StageRoute = 'scene' | 'calibration' | 'measurements' | 'graphs' | 'settings';
+export type StageRoute = 'scene' | 'calibration' | 'poses' | 'measurements' | 'graphs' | 'settings';
 
-export const STAGE_ROUTES: readonly StageRoute[] = ['scene', 'calibration', 'measurements', 'graphs', 'settings'];
+export const STAGE_ROUTES: readonly StageRoute[] = ['scene', 'calibration', 'poses', 'measurements', 'graphs', 'settings'];
 
 export const ROUTE_TITLES: Readonly<Record<StageRoute, string>> = {
   scene: 'Scene',
   calibration: 'Calibration',
+  poses: 'Poses',
   measurements: 'Measurements',
   graphs: 'Graphs',
   settings: 'Settings',

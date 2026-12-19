@@ -141,15 +141,15 @@ the stage and the controls float over it in named regions.
 | Region | Content |
 |--------|---------|
 | Top left | The product plate (`ProductPlate`) and the status chip (`StatusChip`): the calibration, the drift of the declared pair and the data source; each part opens its panel |
-| Top right | `TopTools`: the view toggles (trails, bounds, skeleton, height lines), then Measurements, Graphs, Record, Open recording and Settings |
-| Panel | One floating panel at a time: Calibration, Measurements or Settings |
+| Top right | `TopTools`: the view toggles (trails, bounds, skeleton, height lines), then Poses, Measurements, Graphs, Record, Open recording and Settings |
+| Panel | One floating panel at a time: Calibration, Poses, Measurements or Settings |
 | Wide panel | Graphs |
 | Above bottom | Toasts and the replay bar |
 | Bottom | The device dock (`DeviceDock`): a tile per device and the Calibrate action |
 | Over the scene | Plates for connecting, no data and no devices (`ScenePlates`) |
 
 The open panel is part of the address (`app/routes.ts`): `#/scene` is the scene
-alone, and `#/calibration`, `#/measurements`, `#/graphs` and `#/settings` open
+alone, and `#/calibration`, `#/poses`, `#/measurements`, `#/graphs` and `#/settings` open
 the panel of that name; an unknown hash is `#/scene`. Dialogs (a recording
 that cannot be opened or saved, discarding a recording, leaving a running
 calibration, removing the calibration) are modal, and a polite live region
