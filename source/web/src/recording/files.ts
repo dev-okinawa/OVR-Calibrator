@@ -19,7 +19,7 @@ function isAbort(error: unknown): boolean {
 function suggestedName(): string {
   const d = new Date();
   const p = (n: number): string => String(n).padStart(2, '0');
-  return `ovr-driftless-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jsonl`;
+  return `ovr-calibrator-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jsonl`;
 }
 
 /** Lets the user choose where to save. Resolves with the file name, or null when the user cancels. */

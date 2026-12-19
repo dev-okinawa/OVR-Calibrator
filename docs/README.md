@@ -1,4 +1,4 @@
-# OVR Driftless Documentation
+# OVR Calibrator Documentation
 
 Entry point for the project documentation. The rules for writing and placing
 documents are in `.claude/rules/documentation.md`.

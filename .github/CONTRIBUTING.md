@@ -1,4 +1,4 @@
-# Contributing to OVR Driftless
+# Contributing to OVR Calibrator
 
 The project is in early development: the alignment method is not chosen and
 nothing changes poses in SteamVR yet. Bug reports, measurements from real

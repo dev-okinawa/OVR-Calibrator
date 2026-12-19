@@ -10,7 +10,7 @@ to the `main` branch only.
 Do not open a public issue for a vulnerability. Report it privately through
 GitHub: open the repository's **Security** tab and choose
 **Report a vulnerability**, or go to
-<https://github.com/dev-okinawa/OVR-Driftless/security/advisories/new>.
+<https://github.com/dev-okinawa/OVR-Calibrator/security/advisories/new>.
 
 Include what is affected, how to reproduce it and what an attacker gains. You
 will get a reply in the advisory thread.

@@ -82,3 +82,4 @@ live data.
 | [0001](./decisions/0001-web-interface-node-core.md) | Web interface, Node core, native driver |
 | [0002](./decisions/0002-design-kit-web-components.md) | Design kit as web components in the interface |
 | [0003](./decisions/0003-calibration-in-the-interface.md) | Calibration computed and applied in the interface |
+| [0004](./decisions/0004-product-name-ovr-calibrator.md) | Product name OVR Calibrator; replaces the name item of 0001 |

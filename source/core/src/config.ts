@@ -12,7 +12,7 @@ export interface CoreConfig {
 export const DEFAULT_PORT = 47115;
 
 export function readConfig(env: NodeJS.ProcessEnv): CoreConfig {
-  const port = Number(env.OVR_DRIFTLESS_PORT ?? DEFAULT_PORT);
-  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`OVR_DRIFTLESS_PORT is not a port: ${env.OVR_DRIFTLESS_PORT}`);
+  const port = Number(env.OVR_CALIBRATOR_PORT ?? DEFAULT_PORT);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new Error(`OVR_CALIBRATOR_PORT is not a port: ${env.OVR_CALIBRATOR_PORT}`);
   return { port, pollHz: 60, retrySeconds: 2, scanSeconds: 2 };
 }

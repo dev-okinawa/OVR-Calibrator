@@ -48,13 +48,18 @@ describe('recording format', () => {
     expect(() => parseRecording('{"format":"other","version":1,"createdAt":"x"}\n')).toThrow(RecordingFormatError);
   });
 
+  it('reads a file written under the former product name', () => {
+    const text = serializeRecording(recording).replace('ovr-calibrator-recording', 'ovr-driftless-recording');
+    expect(parseRecording(text)).toEqual(recording);
+  });
+
   it('rejects a wrong version', () => {
     const text = serializeRecording(recording).replace('"version":1', '"version":2');
     expect(() => parseRecording(text)).toThrow(/version/);
   });
 
   it('rejects a frame before any session', () => {
-    const header = '{"format":"ovr-driftless-recording","version":1,"createdAt":"x"}';
+    const header = '{"format":"ovr-calibrator-recording","version":1,"createdAt":"x"}';
     const text = `${header}\n${JSON.stringify({ type: 'frame', frame: frame(0) })}\n`;
     expect(() => parseRecording(text)).toThrow(RecordingFormatError);
   });

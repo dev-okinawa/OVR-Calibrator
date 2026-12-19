@@ -97,7 +97,7 @@ to a message increments it.
 | Situation | Status reported to the store |
 |-----------|------------------------------|
 | Started, socket not open yet | `connecting` |
-| Core not reachable | `unavailable`, "The OVR Driftless core is not running. Start the application with npm run dev." Retries every `reconnectSeconds` |
+| Core not reachable | `unavailable`, "The OVR Calibrator core is not running. Start the application with npm run dev." Retries every `reconnectSeconds` |
 | `hello` with another protocol | `unavailable`, naming both versions; the socket is closed and not retried |
 | Core `status` | Passed on |
 | Socket closed | `unavailable` as for an unreachable core; retries |
@@ -154,7 +154,7 @@ live source the user joins the pair by hand.
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `OVR_DRIFTLESS_PORT` (core, environment) | number | 47115 | Port the core listens on, on 127.0.0.1 only |
+| `OVR_CALIBRATOR_PORT` (core, environment) | number | 47115 | Port the core listens on, on 127.0.0.1 only |
 | `pollHz` (`config.ts`) | number | 60 | Frames per second read from SteamVR and sent |
 | `retrySeconds` (`config.ts`) | number | 2 | Wait between attempts to connect to SteamVR |
 | `scanSeconds` (`config.ts`) | number | 2 | How often devices, tracker roles and the play area are read again |

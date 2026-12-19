@@ -17,7 +17,7 @@ function coreProcess(): Plugin {
     core = null;
   };
   return {
-    name: 'ovr-driftless-core',
+    name: 'ovr-calibrator-core',
     apply: 'serve',
     configureServer(server) {
       if (process.env.VITEST) return;

@@ -1,4 +1,4 @@
-# OVR Driftless: Product Design Document
+# OVR Calibrator: Product Design Document
 
 **Type:** VR utility
 **Platforms:** First supported configuration — Quest 3 / 3S streamed with Virtual Desktop into SteamVR, SteamVR 2.0 base stations, Quest controllers in the hands, Vive trackers on the body or on objects

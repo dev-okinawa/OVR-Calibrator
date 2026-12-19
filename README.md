@@ -1,6 +1,6 @@
 <div align="center">
 
-# OVR Driftless
+# OVR Calibrator
 
 **Calibration, recording and drift-free alignment for Lighthouse trackers used
 with a Quest or another inside-out headset in SteamVR.**
@@ -9,7 +9,7 @@ with a Quest or another inside-out headset in SteamVR.**
   <tr>
     <th width="33%">Calibration</th>
     <th width="33%">Recording</th>
-    <th width="33%">Driftless</th>
+    <th width="33%">Drift-free</th>
   </tr>
   <tr>
     <td valign="top">Aligns the Lighthouse tracking space with the headset's: join a tracker to a controller, wave the pair, done.</td>
@@ -23,7 +23,7 @@ with a Quest or another inside-out headset in SteamVR.**
   </tr>
 </table>
 
-[![CI](https://github.com/dev-okinawa/OVR-Driftless/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-okinawa/OVR-Driftless/actions/workflows/ci.yml)
+[![CI](https://github.com/dev-okinawa/OVR-Calibrator/actions/workflows/ci.yml/badge.svg)](https://github.com/dev-okinawa/OVR-Calibrator/actions/workflows/ci.yml)
 ![Status: early development](https://img.shields.io/badge/status-early%20development-orange)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D4)
 ![SteamVR: OpenVR](https://img.shields.io/badge/SteamVR-OpenVR-1b2838?logo=steam&logoColor=white)
@@ -104,7 +104,7 @@ flowchart LR
   class FIX planned
 ```
 
-Two tools that change device poses in SteamVR conflict, so OVR Driftless is
+Two tools that change device poses in SteamVR conflict, so OVR Calibrator is
 meant to replace the calibration tool, not to run beside it.
 
 ## Status
