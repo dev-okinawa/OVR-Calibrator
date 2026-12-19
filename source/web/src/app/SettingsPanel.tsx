@@ -1,21 +1,16 @@
-import type { UiFloatingPanel } from '@ai-designer/ui';
+import type { UiFloatingPanel } from '@ovr-calibrator/ui';
 import { useState, type Ref } from 'react';
 import { SimulatorPanel } from '../sources/simulator/SimulatorPanel';
 import type { SimulatorControls } from '../sources/simulator/simulatorSource';
 import styles from './panels.module.css';
 
-/** The source the user chose; a replay takes its place until it is closed. */
 export type ChosenSource = 'live' | 'simulated';
 
 export interface SettingsPanelProps {
   /** Present on simulated data only; it adds the Simulator tab. */
   readonly simulatorControls: SimulatorControls | null;
   readonly source: ChosenSource;
-  /** A recording is being made: the source cannot change until it stops. */
-  readonly recording: boolean;
   readonly onSourceChange: (source: ChosenSource) => void;
-  /** A recording is replayed: the source cannot change until the replay is closed. */
-  readonly replay: boolean;
   readonly trailsOn: boolean;
   readonly trailSeconds: number;
   readonly onTrailSeconds: (seconds: number) => void;
@@ -24,7 +19,6 @@ export interface SettingsPanelProps {
   /** The owner confirms, then removes the calibration. */
   readonly onRemoveCalibration: () => void;
   readonly onResetView: () => void;
-  readonly onCloseReplay: () => void;
   readonly onClose: () => void;
   readonly panelRef?: Ref<UiFloatingPanel>;
 }
@@ -44,16 +38,13 @@ const isChosenSource = (value: string): value is ChosenSource => SOURCE_OPTIONS.
 export function SettingsPanel({
   simulatorControls,
   source,
-  recording,
   onSourceChange,
-  replay,
   trailsOn,
   trailSeconds,
   onTrailSeconds,
   calibrated,
   onRemoveCalibration,
   onResetView,
-  onCloseReplay,
   onClose,
   panelRef,
 }: SettingsPanelProps) {
@@ -74,32 +65,25 @@ export function SettingsPanel({
 
   return (
     <ui-floating-panel ref={panelRef} slot="panel" className={styles.panel} heading="Settings" closable onui-close={onClose}>
-      <ui-tabs tabs={tabs} value={activeTab} onui-change={(event) => setTab(event.detail.value)}>
+      <ui-tabs
+        tabs={tabs}
+        value={activeTab}
+        onui-change={(event) => {
+          // A field inside a tab sends the same event; only the tabs' own change switches the tab.
+          if (event.target === event.currentTarget) setTab(event.detail.value);
+        }}
+      >
         <div slot="general" className={styles.stack}>
           <div className={styles.group}>
             <ui-segmented-control
               label="Source"
               options={SOURCE_OPTIONS}
               value={source}
-              disabled={replay || recording}
-              hint={recording ? 'Stop the recording to change the source.' : ''}
               onui-change={(event) => {
                 const next = event.detail.value;
                 if (isChosenSource(next) && next !== source) onSourceChange(next);
               }}
             />
-            {replay && (
-              <>
-                <ui-text variant="small" tone="muted">
-                  Replaying a recording. Close the replay to change the source.
-                </ui-text>
-                <div className={styles.row}>
-                  <ui-button icon="close" onClick={onCloseReplay}>
-                    Back to {SOURCE_NAMES[source]}
-                  </ui-button>
-                </div>
-              </>
-            )}
           </div>
 
           <div className={styles.group}>
@@ -131,7 +115,7 @@ export function SettingsPanel({
               Calibration
             </ui-heading>
             <div className={styles.row}>
-              <ui-button variant="danger" icon="trash" disabled={!calibrated || replay} onClick={onRemoveCalibration}>
+              <ui-button variant="danger" icon="trash" disabled={!calibrated} onClick={onRemoveCalibration}>
                 Remove calibration
               </ui-button>
             </div>

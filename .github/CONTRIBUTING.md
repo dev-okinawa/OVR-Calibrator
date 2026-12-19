@@ -14,8 +14,10 @@ hardware and focused pull requests are welcome.
 
 ## Setup
 
-Requires Node 24 and npm 11 on Windows. All code is under `source/`; run every
-command from there.
+Requires Node 24 and npm 11 on Windows. All product code is under `source/`; run
+every command from there. The design kit and its Storybook are in the design
+workspace `ui/`, which has its own commands
+([toolchain.md](../.claude/rules/toolchain.md), Design Workspace).
 
 ```sh
 cd source
@@ -30,6 +32,9 @@ Settings works without the core at all.
 
 1. Fork the repository and create a branch from `main`.
 2. Keep the change focused: every changed line supports one purpose.
+   A change to what the interface shows is designed in `ui/` and reviewed in its
+   Storybook before it is implemented
+   ([workflow.md](../.claude/rules/workflow.md), Interface Design First).
 3. Update the documents under `docs/` in the same change when behavior, a
    contract, a command or a decision changes.
 4. Run the checks:

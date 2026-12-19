@@ -27,7 +27,6 @@ body:
         - SteamVR (live)
         - Fake SteamVR (`npm run dev:fake`)
         - Simulator
-        - Replay of a recording
     validations:
       required: true
   - type: textarea

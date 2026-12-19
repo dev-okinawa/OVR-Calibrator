@@ -1,13 +1,13 @@
-import { formatMillimeters, type UiButton } from '@ai-designer/ui';
+import { formatMillimeters, type UiButton } from '@ovr-calibrator/ui';
 import { useRef, useState, useSyncExternalStore } from 'react';
+import type { SkeletonGesture } from './skeletonGesture';
 import type { SkeletonStrain } from './skeletonStrain';
 import type { StrainPartName } from './strain';
 import styles from './SkeletonPanel.module.css';
 
 export interface SkeletonPanelProps {
   readonly skeleton: SkeletonStrain;
-  /** A replay shows the recorded calibration; it cannot be changed. */
-  readonly replay: boolean;
+  readonly gesture: SkeletonGesture;
   readonly onAnnounce: (text: string) => void;
 }
 
@@ -21,11 +21,13 @@ const PART_LABELS: Readonly<Record<StrainPartName, string>> = {
 };
 
 /**
- * Skeleton: calibrate or clear, body height, strain in total and by part. Strained parts use the critical tone.
+ * Skeleton: calibrate or clear, what the trigger gesture did, body height, strain in total and by part. Strained
+ * parts use the critical tone.
  * Returns the content of a tab; its owner arranges the groups.
  */
-export function SkeletonPanel({ skeleton, replay, onAnnounce }: SkeletonPanelProps) {
+export function SkeletonPanel({ skeleton, gesture, onAnnounce }: SkeletonPanelProps) {
   const snapshot = useSyncExternalStore(skeleton.subscribe, skeleton.getSnapshot);
+  const gestureResult = useSyncExternalStore(gesture.subscribe, gesture.getSnapshot).last;
   const [failed, setFailed] = useState(false);
   const calibrateRef = useRef<UiButton>(null);
 
@@ -47,21 +49,29 @@ export function SkeletonPanel({ skeleton, replay, onAnnounce }: SkeletonPanelPro
     <>
       <div className={styles.group}>
         <div className={styles.row}>
-          <ui-button ref={calibrateRef} variant="primary" disabled={replay} onClick={calibrate}>
+          <ui-button ref={calibrateRef} variant="primary" onClick={calibrate}>
             {snapshot.calibrated ? 'Calibrate again' : 'Calibrate skeleton'}
           </ui-button>
-          {snapshot.calibrated && !replay && (
+          {snapshot.calibrated && (
             <ui-button variant="ghost" onClick={clear}>
               Clear
             </ui-button>
           )}
         </div>
         <ui-text variant="small" tone="muted">
-          {replay ? 'A replay shows the recorded calibration.' : 'Stand straight while the spaces are aligned.'}
+          Stand straight while the spaces are aligned. In the headset: stand in a T-pose and press both triggers
+          twice.
         </ui-text>
       </div>
 
-      {failed && !replay && <ui-alert tone="critical">Cannot calibrate: the headset is not tracking.</ui-alert>}
+      {gestureResult?.outcome === 'calibrated' && <ui-alert tone="positive">Calibrated by the triggers.</ui-alert>}
+      {gestureResult?.outcome === 'not-t-pose' && (
+        <ui-alert tone="caution">
+          Both triggers were pressed twice, but the body was not in a T-pose. The skeleton did not change.
+        </ui-alert>
+      )}
+
+      {failed && <ui-alert tone="critical">Cannot calibrate: the headset is not tracking.</ui-alert>}
 
       {snapshot.calibrated ? (
         <>

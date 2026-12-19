@@ -1,4 +1,4 @@
-import type { TimeMarker, TimeSeries } from '@ai-designer/ui';
+import type { TimeMarker, TimeSeries } from '@ovr-calibrator/ui';
 import type { ChartSeries } from './chartSeries';
 
 /** How the chart prints values; the kit's formatters, passed in so that this file loads without a browser. */
@@ -41,13 +41,12 @@ export function toTimeSeries(series: readonly ChartSeries[], formatters: ValueFo
 }
 
 /** A marker at the first point of each series that marks a moment: the reference and the skeleton calibration. */
-export function toMarkers(series: readonly ChartSeries[], cutTime: number | null): TimeMarker[] {
+export function toMarkers(series: readonly ChartSeries[]): TimeMarker[] {
   const markers: TimeMarker[] = [];
   for (const line of series) {
     const marker = LOOKS[line.label]?.marker;
     const first = line.points[0];
     if (marker && first) markers.push({ ...marker, time: first.time });
   }
-  if (cutTime !== null) markers.push({ time: cutTime, label: 'Recording cut here', icon: 'warning' });
   return markers;
 }

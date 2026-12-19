@@ -17,7 +17,8 @@ The user chooses a controller of the headset and a Lighthouse tracker, joins
 them rigidly and waves them. The controller samples the raw poses of the pair,
 solves for `headsetFromLighthouse` and applies it through `CorrectionStage`
 ([calibration](./calibration.md)). The panel follows the designer's UI contract
-`docs/ui/calibration.md` in the design workspace (states CAL-01…CAL-17) and
+of the calibration screen for kit 0.1.0 (states CAL-01…CAL-17), which is not in
+the repository ([scene](../scene/scene.md), Interface), and
 shows the controller's snapshot; it holds no calibration logic.
 
 ## Code Map
@@ -55,7 +56,7 @@ All paths are under `source/web/src/`.
 | `CalibrationSnapshot` | `phase` | `idle \| delay \| collecting \| paused \| computing \| done \| failed` | |
 | | `pair` | `{ controllerId, trackerId } \| null` | |
 | | `controllers`, `trackers` | `readonly DeviceInfo[]` | Candidates: controllers of the headset system, trackers of the Lighthouse system |
-| | `blocked` | `CalibrationBlock \| null` | `{ reason }` of `source-unavailable`, `replay`, `no-controller`, `no-tracker`, `no-pair`, or `{ reason: 'pair-not-tracking', deviceId }` |
+| | `blocked` | `CalibrationBlock \| null` | `{ reason }` of `source-unavailable`, `no-controller`, `no-tracker`, `no-pair`, or `{ reason: 'pair-not-tracking', deviceId }` |
 | | `delayLeftSeconds` | `number` | Whole seconds, during `delay` |
 | | `startDelaySeconds` | `number` | The configured delay, for the panel's texts and ring |
 | | `progress` | `number` | 0…1, never decreases within one collection |
@@ -176,16 +177,10 @@ as in the contract.
 - The chosen pair is not joined (another pair on the simulator): the solver
   converges to a large fit error → `failed`; a pair that is not turned stays
   `stalled` until Cancel.
-- Replay: `blocked: replay`; the stage would not apply a result anyway.
 - Another tool that changes poses (design calibration R1, Q3) is not detected:
   the panel tells the user to turn it off.
 - The tracker is detached before Done (E1) is not detected; the instruction says
   to keep the pair joined.
-
-## Compatibility
-
-The recording format is unchanged: recordings hold corrected poses, as the
-user saw them. A recording made before this change replays as before.
 
 ## Verification
 
@@ -197,7 +192,7 @@ user saw them. A recording made before this change replays as before.
 | Coverage | `calibration/motionCoverage.test.ts` | `ρ = 0` for yaw only and for one horizontal axis; travel 0 without motion |
 | Simulator ground truth | `calibration/calibrationController.test.ts` | On the simulator with an initial misalignment and the `wave` preset the result matches `getTrueMisalignment` within 0.1° and 3 mm |
 | Controller phases | same | Delay, pause and resume, discard on a jump, cancel, failure keeps the previous result, remove, blocks |
-| Stage | `calibration/correctionStage.test.ts` | Raw tap sees raw poses, the store sees corrected ones; replay uncorrected; session identity cached |
+| Stage | `calibration/correctionStage.test.ts` | Raw tap sees raw poses, the store sees corrected ones; session identity cached |
 | Math | `math/mat3.test.ts`, `math/linearSolve.test.ts` | Eigenvalues and solutions of known matrices; singular systems give `null` |
 
 Manual scenario on hardware (pending: there is no live source and no driver):

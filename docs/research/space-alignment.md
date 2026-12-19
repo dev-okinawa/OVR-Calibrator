@@ -6,7 +6,10 @@ which methods fit the first supported configuration: Quest 3 / 3S streamed with
 Virtual Desktop into SteamVR, 2.0 base stations, Quest controllers in the hands,
 Vive trackers on the body, no tracker on the headset.
 
-Nothing has been measured on hardware yet. Code-level detail is in
+Automatic alignment during a session is outside the product's scope
+([ADR 0005](../architecture/decisions/0005-product-scope.md)); the candidate
+methods below are kept as background. The only measurement on hardware so far is
+the one under Lighthouse Side. Code-level detail is in
 [Space Calibrator Internals](./space-calibrator-internals.md) and
 [QuestLHSync and OpenVR-SpaceSync Internals](./questlhsync-spacesync-internals.md).
 
@@ -57,9 +60,10 @@ Nothing has been measured on hardware yet. Code-level detail is in
 - **Reported** — After brief tracking losses the offset and tilt of the Vive
   coordinate system changed. ([Niehorster et al. 2017][niehorster])
 - **Verified** — An occluded tracker can report a wrong pose as good. Measured
-  2026-11-14: a VIVE Tracker 3.0 moved by hand, Quest 3 through Virtual Desktop,
-  two SteamVR 2.0 base stations of which one was at times not tracking, recording
-  `ovr-driftless-2026-11-14-160804.jsonl`. SteamVR marked the tracker
+  2026-11-14 in a session captured with an earlier version of the product, which
+  could record sessions: a VIVE Tracker 3.0 moved by hand, Quest 3 through Virtual
+  Desktop, two SteamVR 2.0 base stations of which one was at times not tracking
+  (capture file `ovr-driftless-2026-11-14-160804.jsonl`). SteamVR marked the tracker
   out of tracking at 10.60 s, then reported `Running_OK` with a valid pose for
   10.83–11.15 s and 11.24–11.44 s while the pose ran off in a straight line at
   about 5 m/s, 2–3 m from the headset; it then marked it lost with the pose frozen
@@ -119,7 +123,7 @@ A bridge is something both tracking systems observe at the same time.
 | Controller touched to a worn tracker ("dock") | A saved device-pair pose gives a calibration from one pair of poses, without motion; bdunderscore's static recalibration does this | Reported | Fits: no new hardware, fixes jump and creep at the moment of contact |
 | Emulated body trackers from Virtual Desktop | Virtual Desktop exposes Quest body tracking as SteamVR devices (`/devices/VirtualDesktop/hips` and others). The upper body is observed by the side cameras; the legs are generated, not observed. No project compares them with real trackers | Reported ([UploadVR][uploadvr-iobt], [Steam forum][vd-trackers]) | Possible coarse detector; accuracy unknown |
 | Headset cameras through the Passthrough Camera API | Available on Quest 3 / 3S from Horizon OS v74, to the focused immersive app, and gives the front color cameras only. While Virtual Desktop is in focus another app cannot use it | Stated by project ([Meta][meta-pca]), Reported | Not during a session; possible as a companion app with printed markers, run between sessions |
-| Headset tracking cameras see base stations | QuestLHSync reads the tracking cameras by injecting code into the headset's tracking service | Verified | Needs root, unconfirmed on Quest 3 / 3S; open item Q5 in the design document |
+| Headset tracking cameras see base stations | QuestLHSync reads the tracking cameras by injecting code into the headset's tracking service | Verified | Needs root, unconfirmed on Quest 3 / 3S |
 | Waist tracker under the head | OpenVR-SpaceSync "Stay Aligned" corrects yaw and translation from a worn waist tracker | Verified | Fits: the waist tracker is already worn |
 | Spatial anchors, reference-space events | Available only to the focused immersive app | Stated by project ([Khronos][xr-event]), Hypothesis | Excluded while Virtual Desktop is in focus |
 
@@ -156,7 +160,7 @@ two systems. All are **Hypothesis**; none has been tested.
   the slowest and so the most reliable detector, a hand is several times faster.
   The bounds are not measured. The bound is meant to be a user setting: too low,
   and fast motion is taken for a jump; too high, and small jumps pass. Its
-  default comes from recordings of real jumps and of fast motion.
+  default would come from measurements of real jumps and of fast motion.
 - **Hypothesis** — A speed bound alone does not tell a shift of a tracking space
   from a bad pose of one device; the occluded tracker in
   [Lighthouse Side](#lighthouse-side) crossed any such bound. A shift of the
@@ -184,10 +188,6 @@ two systems. All are **Hypothesis**; none has been tested.
 - **Hypothesis** — No single candidate covers everything. Jump cancellation
   handles recenters at once, body-motion correlation and floor agreement hold the
   long-term average, and a touch fix restores precision on demand.
-- **Hypothesis** — Every candidate can be developed and scored offline on
-  recorded sessions in which a tracker joined to a controller provides the true
-  misalignment. The recordings of the [scene module](../design/scene/scene.md)
-  are that data.
 
 ## Ranking
 
@@ -213,13 +213,11 @@ By cost to the user and by what is known, for the first supported configuration:
   reimplemented.
 - Start from the Space Calibrator 2.0 code, or write a new driver and
   application. The choice is not made; it belongs in an ADR.
-- Whether the product is still needed depends on how OpenVR-SpaceSync performs in
-  the first supported configuration; see Hardware Checks.
 
 ## Hardware Checks
 
 Questions only a test on the hardware can settle. The scene module's live view
-and recordings are the means for most of them.
+is the means for most of them.
 
 1. Does stage tracking on the current headset firmware survive headset removal,
    sleep, and leaving the guardian?

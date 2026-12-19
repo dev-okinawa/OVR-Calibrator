@@ -4,7 +4,6 @@ import { quatAngleBetween } from '../math/quat';
 import { vec3Distance } from '../math/vec3';
 import { DEVICE_IDS } from '../sources/simulator/model';
 import { createSimulatorSource } from '../sources/simulator/simulatorSource';
-import type { PoseSource } from '../sources/source';
 import { SessionStore } from '../state/sessionStore';
 import { CorrectionStage } from './correctionStage';
 import { PoseFixController } from './poseFixController';
@@ -189,18 +188,5 @@ describe('PoseFixController', () => {
     store.detach();
     expect(controller.getSnapshot().poses).toEqual([]);
     expect(controller.getSnapshot().blocked).toBe('source-unavailable');
-  });
-
-  it('is blocked on a replay', () => {
-    const store = new SessionStore();
-    const stage = new CorrectionStage();
-    const controller = new PoseFixController({ store, stage });
-    const replay: PoseSource = {
-      kind: 'replay',
-      start: (listener) => listener.onSession({ devices: [], playAreas: [], floorHeight: 0 }),
-      stop: () => undefined,
-    };
-    store.attach(stage.wrap(replay));
-    expect(controller.getSnapshot().blocked).toBe('replay');
   });
 });

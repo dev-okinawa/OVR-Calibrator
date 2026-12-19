@@ -1,0 +1,24 @@
+/* Workbench guidance only. Product styling belongs in tokens and kit components. */
+body { margin: 0; }
+.starter {
+  box-sizing: border-box;
+  max-width: 760px;
+  padding: clamp(24px, 6vw, 64px);
+  color: #222;
+  background: #fff;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+.starter h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.15; }
+.starter-label { color: #555; font-size: 14px; }
+.starter ol, .starter ul { padding-left: 24px; }
+.starter li + li { margin-top: 12px; }
+.starter code { font-size: 0.9em; }
+.catalog-page { max-width: 1040px; }
+.catalog { width: 100%; border-collapse: collapse; font-size: 14px; }
+.catalog th, .catalog td { padding: 8px 12px 8px 0; border-bottom: 1px solid #e5e5e5; text-align: left; vertical-align: top; }
+.catalog thead th { color: #555; font-weight: 600; }
+.catalog .api { color: #555; white-space: nowrap; }
+.catalog a { color: #1f56e0; }
+@media (max-width: 640px) {
+  .catalog .api { white-space: normal; }
+}

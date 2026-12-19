@@ -19,6 +19,7 @@ or analysis, stay within it.
 | Work needed | Skill |
 |---|---|
 | Capture, clarify or revise requirements | `design` |
+| Design what the interface shows, before it is implemented | The design workspace `ui/` (`.claude/rules/workflow.md`, Interface Design First) |
 | Define or revise the technical solution before dependent code changes | `specification` |
 | Implement the requested behavior | `implement` |
 | Review changes or resolve a remaining quality concern | `quality` |

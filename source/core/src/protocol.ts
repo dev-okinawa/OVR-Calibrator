@@ -2,7 +2,7 @@
 // The types are structurally the interface's domain types (docs/specification/scene/scene.md, Data Model).
 // Any change to a message increments PROTOCOL_VERSION.
 
-export const PROTOCOL_VERSION = 1;
+export const PROTOCOL_VERSION = 2;
 
 export type Vec3 = readonly [number, number, number];
 export type Quat = readonly [number, number, number, number];
@@ -30,6 +30,8 @@ export interface DeviceSample {
   readonly id: string;
   readonly state: DeviceState;
   readonly pose: Pose | null;
+  /** Present and true while the trigger of a controller is pressed. */
+  readonly triggerPressed?: boolean;
 }
 
 export interface PlayArea {

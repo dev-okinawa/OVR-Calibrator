@@ -75,20 +75,6 @@ export class PairFigures {
     this.refresh(this.store.frame);
   }
 
-  /** The reference `aFromB` of the pair, or null. A recording stores it, so that a replay shows the recorded figures. */
-  get referencePose(): Pose | null {
-    return this.reference;
-  }
-
-  /** Sets a reference taken at another moment: the one stored in a recording. False when there is no pair. */
-  restoreReference(referenceAFromB: Pose): boolean {
-    if (!this.pair) return false;
-    this.reference = referenceAFromB;
-    this.clearHistory();
-    this.refresh(this.store.frame);
-    return true;
-  }
-
   /** Two series, distance in mm and angle in degrees. Always the same arrays, holding the latest data. */
   getSeries(): readonly ChartSeries[] {
     return this.series;
@@ -145,11 +131,6 @@ export class PairFigures {
   }
 
   private appendPoint(time: number, drift: PairDrift | null): void {
-    // A replay seeking backwards: what was stored after this moment is no longer the past.
-    while ((this.distancePoints.at(-1)?.time ?? -Infinity) > time) {
-      this.distancePoints.pop();
-      this.anglePoints.pop();
-    }
     this.distancePoints.push({ time, value: drift ? drift.distanceMm : null });
     this.anglePoints.push({ time, value: drift ? drift.angleDeg : null });
     if (this.distancePoints.length > MAX_POINTS_PER_SERIES) this.thinOlderHalf();

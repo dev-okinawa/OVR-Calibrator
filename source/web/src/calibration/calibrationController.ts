@@ -35,7 +35,7 @@ export type CalibrationFailure =
   | { readonly reason: 'fit-error'; readonly fitErrorMm: number; readonly limitMm: number };
 
 export type CalibrationBlock =
-  | { readonly reason: 'source-unavailable' | 'replay' | 'no-controller' | 'no-tracker' | 'no-pair' }
+  | { readonly reason: 'source-unavailable' | 'no-controller' | 'no-tracker' | 'no-pair' }
   | { readonly reason: 'pair-not-tracking'; readonly deviceId: string };
 
 export interface CalibrationSnapshot {
@@ -436,7 +436,6 @@ export class CalibrationController {
   private computeBlock(): CalibrationBlock | null {
     const store = this.store.getSnapshot();
     if (store.session === null || store.status?.state === 'unavailable') return { reason: 'source-unavailable' };
-    if (store.sourceKind === 'replay') return { reason: 'replay' };
     if (this.controllers.length === 0) return { reason: 'no-controller' };
     if (this.trackers.length === 0) return { reason: 'no-tracker' };
     if (!this.pair) return { reason: 'no-pair' };

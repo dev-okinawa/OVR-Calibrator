@@ -38,13 +38,13 @@ describe('SessionStore', () => {
     expect(store.getSnapshot().status?.state).toBe(state);
   });
 
-  it('keeps the session when the source runs or ends', () => {
+  it('keeps the session while the source runs', () => {
     const store = new SessionStore();
     const source = new FakeSource();
     store.attach(source);
     source.listener?.onSession(SESSION);
     source.listener?.onFrame(FRAME);
-    source.listener?.onStatus({ state: 'ended' });
+    source.listener?.onStatus({ state: 'running' });
     expect(store.getSnapshot().session).toBe(SESSION);
     expect(store.frame).toBe(FRAME);
   });

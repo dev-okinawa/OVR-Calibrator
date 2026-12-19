@@ -1,4 +1,4 @@
-import { formatDegrees, formatMillimeters, type SelectOption, type TableColumn, type TableRow } from '@ai-designer/ui';
+import { formatDegrees, formatMillimeters, type SelectOption, type TableColumn, type TableRow } from '@ovr-calibrator/ui';
 import { html } from 'lit';
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Pose } from '../../domain/types';
@@ -24,6 +24,7 @@ function readMisalignment(pose: Pose): Misalignment {
 
 const MOTION_LABELS: Readonly<Record<MotionPreset, string>> = {
   stand: 'Stand still',
+  't-pose': 'Stand in a T-pose',
   walk: 'Walk in a circle',
   squat: 'Squat and stand up',
   reach: 'Reach behind the back',
@@ -104,6 +105,11 @@ export function SimulatorPanel({ controls }: { readonly controls: SimulatorContr
         value={state.motion}
         onui-change={(event) => controls.setMotion(event.detail.value as MotionPreset)}
       />
+      <div className={styles.row}>
+        <ui-button size="sm" onClick={() => controls.doublePressTriggers()}>
+          Press both triggers twice
+        </ui-button>
+      </div>
       <div className={styles.group}>
         <ui-switch label="Pause body" checked={state.paused} onui-change={(event) => controls.setPaused(event.detail.value)} />
         <ui-switch

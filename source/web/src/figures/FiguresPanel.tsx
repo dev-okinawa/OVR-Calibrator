@@ -1,4 +1,4 @@
-import { formatClock, formatDegrees, formatMillimeters, type UiButton, type UiChoiceGroup } from '@ai-designer/ui';
+import { formatClock, formatDegrees, formatMillimeters, type UiButton, type UiChoiceGroup } from '@ovr-calibrator/ui';
 import { useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react';
 import type { DeviceState, TrackingSystem } from '../domain/types';
 import type { PairFigures } from './pairFigures';
@@ -20,8 +20,6 @@ export interface FiguresPanelProps {
   readonly figures: PairFigures;
   /** Devices that track something: base stations are not among them. */
   readonly devices: readonly PairDevice[];
-  /** A replay shows the recorded pair and reference; they cannot be changed. */
-  readonly replay: boolean;
   /** The current session time in seconds; null before the first frame. */
   readonly getTime: () => number | null;
   readonly onAnnounce: (text: string) => void;
@@ -33,19 +31,18 @@ interface PickerProps {
   readonly devices: readonly PairDevice[];
   readonly emptyHint: string;
   readonly value: string;
-  readonly disabled: boolean;
   readonly onChoose: (id: string) => void;
   readonly groupRef?: Ref<UiChoiceGroup>;
 }
 
-function DevicePicker({ side, label, devices, emptyHint, value, disabled, onChoose, groupRef }: PickerProps) {
+function DevicePicker({ side, label, devices, emptyHint, value, onChoose, groupRef }: PickerProps) {
   return (
     <ui-choice-group
       ref={groupRef}
       data-pair={side}
       label={label}
       value={value}
-      disabled={disabled || devices.length === 0}
+      disabled={devices.length === 0}
       hint={devices.length === 0 ? emptyHint : ''}
       onui-change={(event) => onChoose(event.detail.value)}
     >
@@ -62,7 +59,7 @@ function DevicePicker({ side, label, devices, emptyHint, value, disabled, onChoo
  * Pair drift: the two devices of the declared pair, the reference, and the figures with their register mark.
  * Returns the content of a tab; its owner arranges the groups.
  */
-export function FiguresPanel({ figures, devices, replay, getTime, onAnnounce }: FiguresPanelProps) {
+export function FiguresPanel({ figures, devices, getTime, onAnnounce }: FiguresPanelProps) {
   const snapshot = useSyncExternalStore(figures.subscribe, figures.getSnapshot);
   const [draft, setDraft] = useState({ a: '', b: '' });
   const setReferenceRef = useRef<UiButton>(null);
@@ -80,9 +77,7 @@ export function FiguresPanel({ figures, devices, replay, getTime, onAnnounce }: 
   };
 
   let blockedReason: string | null = null;
-  if (replay) {
-    blockedReason = 'A replay shows the recorded pair and reference.';
-  } else if (headsetDevices.length === 0 || lighthouseDevices.length === 0) {
+  if (headsetDevices.length === 0 || lighthouseDevices.length === 0) {
     blockedReason = `A pair needs a device of each tracking system. ${headsetDevices.length === 0 ? 'No headset-tracked device' : 'No Lighthouse device'} is connected.`;
   } else if (!snapshot.pair) {
     blockedReason = 'Choose both devices of the pair first.';
@@ -128,7 +123,6 @@ export function FiguresPanel({ figures, devices, replay, getTime, onAnnounce }: 
           devices={headsetDevices}
           emptyHint="No headset-tracked device is connected."
           value={chosen.a}
-          disabled={replay}
           onChoose={(id) => choose('a', id)}
           groupRef={pickerARef}
         />
@@ -138,7 +132,6 @@ export function FiguresPanel({ figures, devices, replay, getTime, onAnnounce }: 
           devices={lighthouseDevices}
           emptyHint="No Lighthouse device is connected."
           value={chosen.b}
-          disabled={replay}
           onChoose={(id) => choose('b', id)}
         />
       </div>
@@ -148,7 +141,7 @@ export function FiguresPanel({ figures, devices, replay, getTime, onAnnounce }: 
           <ui-button ref={setReferenceRef} variant="primary" disabled={blockedReason !== null} onClick={setReference}>
             Set reference
           </ui-button>
-          {snapshot.hasReference && !replay && (
+          {snapshot.hasReference && (
             <ui-button variant="ghost" onClick={clearReference}>
               Clear reference
             </ui-button>

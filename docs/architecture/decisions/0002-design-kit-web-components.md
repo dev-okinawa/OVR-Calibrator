@@ -9,8 +9,8 @@ superseded-by: —
 
 ## Context
 
-The interface design is made in a separate design workspace, ai-designer
-(`\\wsl.localhost\Ubuntu-22.04\home\user\dev\ai-designer`). It holds the UI
+The interface design is made in a separate design workspace, `ui`. It holds
+the UI
 contracts of the scene and of the calibration panel (`docs/ui/scene.md`,
 `docs/ui/calibration.md`), the brand (`docs/design/brand.md`) and a UI kit of
 about 40 components and one layout (Stage), built with Lit as standard web
@@ -28,7 +28,7 @@ over by hand.
 - The interface uses the kit's elements (`ui-*`) directly in React. React 19 sets
   props as DOM properties and binds `on` + event name props as listeners for that
   exact name (`onui-change`).
-- The built kit is vendored as an npm tarball, `source/vendor/ai-designer-ui-<version>.tgz`,
+- The built kit is vendored as an npm tarball, `source/vendor/ovr-calibrator-ui-<version>.tgz`,
   and installed into the `web` package. The tarball carries `dist/`,
   `src/tokens/tokens.css`, `custom-elements.json` and a `package.json` without the
   design workspace's scripts and development dependencies.
@@ -53,7 +53,7 @@ over by hand.
 
 | System | Impact |
 |--------|--------|
-| `source/web/` | New dependencies `@ai-designer/ui` (vendored), `lit` through it, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` |
+| `source/web/` | New dependencies `@ovr-calibrator/ui` (vendored), `lit` through it, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` |
 | Interface code | Panels and the application shell are rebuilt from kit elements; own CSS shrinks to arrangement |
 | Coding standards | Styling rule: kit elements carry their own styles; CSS modules use `--ui-*` tokens |
 

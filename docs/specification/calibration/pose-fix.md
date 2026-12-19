@@ -53,7 +53,7 @@ Paths are relative to `source/web/src/`.
 | `PoseFixSnapshot` | `blocked` | `PoseFixBlock \| null` | — | Why nothing can be remembered or applied now |
 | `PoseFixSnapshot` | `applied` | `AppliedPoseFix \| null` | — | — |
 
-`PoseFixBlock` is `'source-unavailable' | 'replay' | 'not-calibrated' |
+`PoseFixBlock` is `'source-unavailable' | 'not-calibrated' |
 'headset-not-tracking' | 'no-tracker'`, checked in that order. `PoseFixFailure`
 is `{ reason: 'blocked' | 'unknown-pose' | 'trackers-not-tracking' }` or
 `{ reason: 'mismatch', mismatchMm, limitMm }`.
@@ -123,7 +123,6 @@ Both are provisional (Q1).
   reads as 144 mm of mismatch and would shift the correction by 408 mm.
 - With the trackers of the remembered pose partly lost, the remaining ones are
   fitted; the fit of one tracker rests on its position and its orientation.
-- A replay never has a correction, so the controller is blocked with `replay`.
 
 ## Verification
 
@@ -155,5 +154,5 @@ Manual scenarios in a live session:
 
 | ID | Question | Why it matters | Proposed default | Answer |
 |----|----------|----------------|------------------|--------|
-| Q1 | Which `orientationLeverMeters` and `maxMismatchMm` fit real poses? | The lever trades the noise of tracker orientations on their straps against the noise of positions; the limit must pass a repeated pose and refuse another one | Take both from the recordings of design Q2 | — |
+| Q1 | Which `orientationLeverMeters` and `maxMismatchMm` fit real poses? | The lever trades the noise of tracker orientations on their straps against the noise of positions; the limit must pass a repeated pose and refuse another one | Take both from the measurements of design Q2 | — |
 | Q2 | Does the yaw of the body come from the head alone, or also from the controllers? | The head turns freely on the neck (design E1); hands in a repeated place would add two points on the headset side | The head alone | — |

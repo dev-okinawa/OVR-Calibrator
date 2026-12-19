@@ -61,7 +61,7 @@ export class SessionStore implements PoseSourceListener {
     return () => this.frameListeners.delete(listener);
   }
 
-  /** Without data there is nothing current to draw, measure or record: connecting and unavailable drop the session. */
+  /** Without data there is nothing current to draw or measure: connecting and unavailable drop the session. */
   onStatus(status: SourceStatus): void {
     if (status.state === 'connecting' || status.state === 'unavailable') {
       this.latestFrame = null;

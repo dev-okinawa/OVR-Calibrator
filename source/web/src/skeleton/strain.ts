@@ -6,7 +6,7 @@ import type { SkeletonPose } from './solve';
 
 /**
  * PROVISIONAL values. The design leaves open which amount of strain counts as drift rather than
- * ordinary body motion (open item Q4) until it can be compared with measured drift on recordings.
+ * ordinary body motion (open item Q4) until it can be compared with measured drift.
  * They are chosen so that an aligned person standing, walking, squatting and reaching stays near zero.
  */
 export const STRAIN_TUNING = {
@@ -81,10 +81,7 @@ export function computeStrain(
 
     const offset = Math.hypot(j.head[0] - j.hips[0], j.head[2] - j.hips[2]);
     const dt = state.lastTime === null ? 0 : time - state.lastTime;
-    if (dt < 0) {
-      // Time went backwards (a replay seeked back): what was filtered belongs to another moment.
-      state.filteredHipsOffsetM = 0;
-    } else if (dt > 0) {
+    if (dt > 0) {
       state.filteredHipsOffsetM += (offset - state.filteredHipsOffsetM) * (1 - Math.exp(-dt / t.hipsOffsetTimeConstantS));
     }
     parts.push({ name: 'hipsOffset', mm: toMm(state.filteredHipsOffsetM - t.hipsOffsetToleranceM), bones: SPINE_BONES });

@@ -50,7 +50,6 @@ export class SkeletonStrain {
   private history: ChartPoint[] = [];
   private step = INITIAL_STEP_S;
   private series: readonly ChartSeries[] | null = null;
-  private lastFrameTime = Number.NEGATIVE_INFINITY;
 
   private readonly listeners = new Set<() => void>();
   private readonly unsubscribeFrames: () => void;
@@ -95,19 +94,9 @@ export class SkeletonStrain {
     this.publish(0);
   }
 
-  /** The calibration in use, or null. A recording stores it, so that a replay shows the recorded skeleton. */
+  /** The calibration in use, or null. */
   get currentCalibration(): SkeletonCalibration | null {
     return this.calibration;
-  }
-
-  /** Uses a calibration made at another moment: the one stored in a recording. */
-  restoreCalibration(calibration: SkeletonCalibration): void {
-    this.calibration = calibration;
-    this.resetResults();
-    const frame = this.store.frame;
-    const session = this.store.getSnapshot().session;
-    if (frame && session) this.onFrame(frame, session);
-    this.publish(frame?.time ?? 0);
   }
 
   /** Strain history for the graph: one series, total strain in mm; a null value where there was no strain to compute. */
@@ -135,7 +124,6 @@ export class SkeletonStrain {
     this.history = [];
     this.step = INITIAL_STEP_S;
     this.series = null;
-    this.lastFrameTime = Number.NEGATIVE_INFINITY;
   }
 
   private onFrame(frame: Frame, session: SessionInfo): void {
@@ -146,9 +134,6 @@ export class SkeletonStrain {
       this.current = pose ? { pose, strain: null, devices } : null;
       return;
     }
-
-    if (frame.time < this.lastFrameTime) this.truncateAfter(frame.time);
-    this.lastFrameTime = frame.time;
 
     const devices = this.bodyDevices(frame, session);
     const pose = solveSkeleton(devices, calibration, session.floorHeight);
@@ -175,15 +160,6 @@ export class SkeletonStrain {
     if (this.history.length > MAX_POINTS) {
       this.history = this.history.filter((_, index) => index % 2 === 0 || index === this.history.length - 1);
       this.step *= 2;
-    }
-  }
-
-  private truncateAfter(time: number): void {
-    let length = this.history.length;
-    while (length > 0 && (this.history[length - 1]?.time ?? 0) > time) length -= 1;
-    if (length < this.history.length) {
-      this.history.length = length;
-      this.series = null;
     }
   }
 

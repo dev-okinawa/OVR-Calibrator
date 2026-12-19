@@ -11,8 +11,10 @@ code-anchor: source/web/src/figures
 
 ## Goal
 
-The user gets numbers for how far the two tracking spaces have drifted apart, and
-sees from a graph whether the drift was a sudden jump or a gradual creep.
+The user gets numbers for how far the two tracking spaces are apart now, and sees
+from a graph whether they moved apart in a sudden jump or a gradual creep. The
+figures check the initial calibration and the pose fix: how well the spaces
+agree after each.
 
 ---
 
@@ -63,13 +65,7 @@ during the initial calibration and in sessions made for measurement.
 - **R8** — While either device of the pair is marked "tracking lost" or
   "disconnected", no figure is computed. The graph shows a gap, not zero and not
   a flat line.
-- **R9** — The graph covers the whole session, live or replayed.
-
-### Interaction with Other Features
-
-- A recording stores the pairs and their reference moments; a replay shows the
-  recorded figures, and the graph cursor follows the replay position
-  ([recording-replay](./recording-replay.md)).
+- **R9** — The graph covers the whole session so far.
 
 ---
 
@@ -111,5 +107,5 @@ Verifiable in a live session with the hardware named in Preconditions:
 ## Related Documents
 
 - [Scene](./scene.md) — shared rules and open items
-- [Product Design Document](../design.md) — open item Q3, jump or creep
+- [Product Design Document](../design.md)
 - [Initial Calibration](../calibration/initial-calibration.md) — the same joined pair, used to align the spaces

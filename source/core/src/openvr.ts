@@ -20,6 +20,12 @@ const POSE_SIZE = 80;
 const EVENT_SIZE = 64;
 /** `EVREventType::VREvent_Quit`. */
 const EVENT_QUIT = 700;
+/** sizeof(VRControllerState_t) on Windows x64: a packet number, padding, two 64-bit button masks, five axes of two floats. */
+const CONTROLLER_STATE_SIZE = 64;
+/** Offset of `ulButtonPressed` in `VRControllerState_t`. */
+const BUTTON_PRESSED_OFFSET = 8;
+/** `EVRButtonId::k_EButton_SteamVR_Trigger`: the bit of the trigger in the button masks. */
+const BUTTON_TRIGGER = 33n;
 
 const PROP = {
   trackingSystemName: 1000,
@@ -35,6 +41,7 @@ const SYSTEM_FN = {
   getInt32TrackedDeviceProperty: 24,
   getStringTrackedDeviceProperty: 28,
   pollNextEvent: 30,
+  getControllerState: 37,
   count: 51,
 } as const;
 const CHAPERONE_FN = { getPlayAreaRect: 2, count: 9 } as const;
@@ -65,6 +72,8 @@ export interface OpenvrSession {
   devices(): RawDevice[];
   /** One entry per index, `MAX_DEVICES` long. */
   poses(): RawPose[];
+  /** Whether the trigger of the controller at `index` is pressed now; false for a device that reports no state. */
+  triggerPressed(index: number): boolean;
   /** Drains the event queue; true when SteamVR asked applications to quit. */
   quitRequested(): boolean;
   /** Corners of the calibrated play area, or null when there is none. */
@@ -112,6 +121,7 @@ const GetDeviceClass = koffi.proto('int GetDeviceClass(uint32_t index)');
 const GetInt32Prop = koffi.proto('int32_t GetInt32Prop(uint32_t index, int prop, _Out_ int *error)');
 const GetStringProp = koffi.proto('uint32_t GetStringProp(uint32_t index, int prop, _Out_ void *buffer, uint32_t size, _Out_ int *error)');
 const PollNextEvent = koffi.proto('bool PollNextEvent(_Out_ void *event, uint32_t size)');
+const GetControllerState = koffi.proto('bool GetControllerState(uint32_t index, _Out_ void *state, uint32_t size)');
 const GetPlayAreaRect = koffi.proto('bool GetPlayAreaRect(_Out_ void *rect)');
 
 /** Connects to a running SteamVR as a background application. */
@@ -146,6 +156,7 @@ export function connectOpenvr(dllPath: string): ConnectResult {
 
   const poseBuffer = Buffer.alloc(MAX_DEVICES * POSE_SIZE);
   const eventBuffer = Buffer.alloc(EVENT_SIZE);
+  const controllerBuffer = Buffer.alloc(CONTROLLER_STATE_SIZE);
   const stringBuffer = Buffer.alloc(256);
   const quadBuffer = Buffer.alloc(4 * 3 * 4);
   const propError = [0];
@@ -194,6 +205,11 @@ export function connectOpenvr(dllPath: string): ConnectResult {
           });
         }
         return poses;
+      },
+
+      triggerPressed(index) {
+        if (!koffi.call(fn(system, SYSTEM_FN.getControllerState), GetControllerState, index, controllerBuffer, CONTROLLER_STATE_SIZE)) return false;
+        return ((controllerBuffer.readBigUInt64LE(BUTTON_PRESSED_OFFSET) >> BUTTON_TRIGGER) & 1n) === 1n;
       },
 
       quitRequested() {

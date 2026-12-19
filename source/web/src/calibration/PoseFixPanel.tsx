@@ -1,4 +1,4 @@
-import { formatDegrees, formatMillimeters, type UiFloatingPanel, type UiTextField } from '@ai-designer/ui';
+import { formatDegrees, formatMillimeters, type UiFloatingPanel, type UiTextField } from '@ovr-calibrator/ui';
 import { useRef, useState, useSyncExternalStore, type Ref } from 'react';
 import { formatTimeOfDay } from './formatAgo';
 import type { PoseFixBlock, PoseFixController, PoseFixFailure } from './poseFixController';
@@ -13,7 +13,6 @@ export interface PoseFixPanelProps {
 
 const BLOCK_TEXT: Readonly<Record<PoseFixBlock, string>> = {
   'source-unavailable': 'Poses need a running data source.',
-  replay: 'A replay is not corrected. Close the replay to use poses.',
   'not-calibrated': 'Calibrate first: a pose is remembered while the spaces are aligned.',
   'headset-not-tracking': 'The headset is not tracking.',
   'no-tracker': 'No Lighthouse tracker is tracking.',

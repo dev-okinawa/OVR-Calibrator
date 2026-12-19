@@ -89,17 +89,6 @@ describe('PairFigures', () => {
     expect(figures.getSnapshot().hasReference).toBe(false);
   });
 
-  it('drops later points when time goes backwards', () => {
-    const ctx = setup();
-    figures = ctx.figures;
-    figures.setPair('ctrl', 'trk');
-    ctx.source.emit(0);
-    figures.setReference();
-    for (const t of [1, 2, 3, 4]) ctx.source.emit(t);
-    ctx.source.emit(2.5);
-    expect(figures.getSeries()[0]?.points.map((p) => p.time)).toEqual([0, 1, 2, 2.5]);
-  });
-
   it('clears the history when the pair changes', () => {
     const ctx = setup();
     figures = ctx.figures;

@@ -1,5 +1,5 @@
 import type { Frame, Pose, SessionInfo } from '../domain/types';
-import type { OriginChange, PoseSource, PoseSourceListener, SourceKind } from '../sources/source';
+import type { OriginChange, PoseSource, PoseSourceListener } from '../sources/source';
 import { correctFrame, correctSession, lighthouseDeviceIds } from './applyCorrection';
 
 export interface CorrectionSnapshot {
@@ -16,7 +16,6 @@ export type OriginListener = (change: OriginChange) => void;
 
 /** One wrapped source: what the stage knows about the source it currently serves. */
 interface Wrapped {
-  readonly kind: SourceKind;
   downstream: PoseSourceListener | null;
   rawSession: SessionInfo | null;
   /** Lighthouse devices of `rawSession`, computed once per session. */
@@ -26,7 +25,7 @@ interface Wrapped {
 
 /**
  * Sits between a source and the `SessionStore`: everything downstream sees Lighthouse poses moved by
- * `headsetFromLighthouse`, while the calibration taps the raw poses. A replay is never corrected.
+ * `headsetFromLighthouse`, while the calibration taps the raw poses.
  */
 export class CorrectionStage {
   private snapshot: CorrectionSnapshot = { headsetFromLighthouse: null, alignment: 0 };
@@ -38,7 +37,7 @@ export class CorrectionStage {
 
   /** The source to attach to the store. A new source has new tracking spaces, so the correction is cleared. */
   wrap(source: PoseSource): PoseSource {
-    const wrapped: Wrapped = { kind: source.kind, downstream: null, rawSession: null, lighthouseIds: new Set() };
+    const wrapped: Wrapped = { downstream: null, rawSession: null, lighthouseIds: new Set() };
     this.wrapped = wrapped;
     this.setCorrection(null, true);
     return {
@@ -54,9 +53,9 @@ export class CorrectionStage {
     };
   }
 
-  /** Sets the correction and announces the corrected session at once. False for a replay or without a source. */
+  /** Sets the correction and announces the corrected session at once. False without a source. */
   apply(headsetFromLighthouse: Pose): boolean {
-    if (!this.wrapped || this.wrapped.kind === 'replay') return false;
+    if (!this.wrapped) return false;
     this.setCorrection(headsetFromLighthouse, true);
     this.reannounce();
     return true;

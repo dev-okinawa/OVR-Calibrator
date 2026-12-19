@@ -1,7 +1,8 @@
-import type { UiFloatingPanel } from '@ai-designer/ui';
+import type { UiFloatingPanel } from '@ovr-calibrator/ui';
 import { useState, type Ref } from 'react';
 import { FiguresPanel, type PairDevice } from '../figures/FiguresPanel';
 import type { PairFigures } from '../figures/pairFigures';
+import type { SkeletonGesture } from '../skeleton/skeletonGesture';
 import { SkeletonPanel } from '../skeleton/SkeletonPanel';
 import type { SkeletonStrain } from '../skeleton/skeletonStrain';
 import styles from './panels.module.css';
@@ -9,8 +10,8 @@ import styles from './panels.module.css';
 export interface MeasurementsPanelProps {
   readonly figures: PairFigures;
   readonly skeleton: SkeletonStrain;
+  readonly skeletonGesture: SkeletonGesture;
   readonly devices: readonly PairDevice[];
-  readonly replay: boolean;
   readonly getTime: () => number | null;
   readonly onAnnounce: (text: string) => void;
   readonly onClose: () => void;
@@ -26,8 +27,8 @@ const TABS = [
 export function MeasurementsPanel({
   figures,
   skeleton,
+  skeletonGesture,
   devices,
-  replay,
   getTime,
   onAnnounce,
   onClose,
@@ -36,12 +37,19 @@ export function MeasurementsPanel({
   const [tab, setTab] = useState('pair');
   return (
     <ui-floating-panel ref={panelRef} slot="panel" className={styles.panel} heading="Measurements" closable onui-close={onClose}>
-      <ui-tabs tabs={TABS} value={tab} onui-change={(event) => setTab(event.detail.value)}>
+      <ui-tabs
+        tabs={TABS}
+        value={tab}
+        onui-change={(event) => {
+          // A field inside a tab sends the same event; only the tabs' own change switches the tab.
+          if (event.target === event.currentTarget) setTab(event.detail.value);
+        }}
+      >
         <div slot="pair" className={styles.stack}>
-          <FiguresPanel figures={figures} devices={devices} replay={replay} getTime={getTime} onAnnounce={onAnnounce} />
+          <FiguresPanel figures={figures} devices={devices} getTime={getTime} onAnnounce={onAnnounce} />
         </div>
         <div slot="skeleton" className={styles.stack}>
-          <SkeletonPanel skeleton={skeleton} replay={replay} onAnnounce={onAnnounce} />
+          <SkeletonPanel skeleton={skeleton} gesture={skeletonGesture} onAnnounce={onAnnounce} />
         </div>
       </ui-tabs>
     </ui-floating-panel>

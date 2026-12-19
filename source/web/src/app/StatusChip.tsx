@@ -1,4 +1,4 @@
-import { formatClock, formatDegrees, formatMillimeters } from '@ai-designer/ui';
+import { formatDegrees, formatMillimeters } from '@ovr-calibrator/ui';
 import { formatAgo, formatTimeOfDay } from '../calibration/formatAgo';
 import type { CalibrationResult } from '../calibration/calibrationController';
 import type { PairFiguresSnapshot } from '../figures/pairFigures';
@@ -12,14 +12,7 @@ export interface StatusChipProps {
   readonly drift: PairFiguresSnapshot;
   readonly sourceKind: SourceKind | null;
   readonly sourceStatus: SourceStatus | null;
-  /** Set while a recording is replayed. */
-  readonly replay: { readonly fileName: string; readonly recordedAt: string; readonly durationSeconds: number } | null;
   readonly onOpen: (route: StageRoute, opener: HTMLElement) => void;
-}
-
-/** The start and the end of a long file name; the tooltip holds the whole name. */
-function shortFileName(name: string, max = 22): string {
-  return name.length <= max ? name : `${name.slice(0, max - 9)}…${name.slice(-8)}`;
 }
 
 const AGO_REFRESH_MS = 15_000;
@@ -88,21 +81,8 @@ function DriftPart({ drift, onOpen }: Pick<StatusChipProps, 'drift' | 'onOpen'>)
   );
 }
 
-function SourcePart({ sourceKind, sourceStatus, replay, onOpen }: Omit<StatusChipProps, 'drift' | 'calibration'>) {
+function SourcePart({ sourceKind, sourceStatus, onOpen }: Omit<StatusChipProps, 'drift' | 'calibration'>) {
   const open = (event: { currentTarget: HTMLElement }) => onOpen('settings', event.currentTarget);
-  if (replay) {
-    return (
-      <ui-status-chip-part
-        data-open="settings"
-        description={`Replaying ${replay.fileName}, recorded ${replay.recordedAt}, length ${formatClock(replay.durationSeconds)}. Open the source settings.`}
-        onClick={open}
-      >
-        <ui-badge code variant="hatched" size="sm">
-          REPLAY · {shortFileName(replay.fileName)}
-        </ui-badge>
-      </ui-status-chip-part>
-    );
-  }
   if (sourceKind === 'simulated') {
     return (
       <ui-status-chip-part
@@ -148,12 +128,12 @@ function SourcePart({ sourceKind, sourceStatus, replay, onOpen }: Omit<StatusChi
 /**
  * The status chip, top left: the calibration, the drift of the declared pair and the source of the data; each part opens its panel.
  */
-export function StatusChip({ calibration, drift, sourceKind, sourceStatus, replay, onOpen }: StatusChipProps) {
+export function StatusChip({ calibration, drift, sourceKind, sourceStatus, onOpen }: StatusChipProps) {
   return (
     <ui-status-chip slot="top-start" label="Session status">
       <CalibrationPart calibration={calibration} onOpen={onOpen} />
       <DriftPart drift={drift} onOpen={onOpen} />
-      <SourcePart sourceKind={sourceKind} sourceStatus={sourceStatus} replay={replay} onOpen={onOpen} />
+      <SourcePart sourceKind={sourceKind} sourceStatus={sourceStatus} onOpen={onOpen} />
     </ui-status-chip>
   );
 }

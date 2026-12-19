@@ -7,5 +7,5 @@ mirrors the [design layer](../design/design.md).
 
 | Module | Description | Index |
 |--------|-------------|-------|
-| `calibration` | The correction between the two tracking spaces: the initial calibration by a joined controller and tracker, and how the correction is applied in the interface | [calibration/](./calibration/calibration.md) |
-| `scene` | The web application that shows tracked devices, records and replays sessions, and computes desynchronization figures and the skeleton | [scene/](./scene/scene.md) |
+| `calibration` | The correction between the two tracking spaces: the initial calibration by a joined controller and tracker, the pose fix, and how the correction is applied in the interface | [calibration/](./calibration/calibration.md) |
+| `scene` | The web application that shows tracked devices and computes desynchronization figures and the skeleton, to do and to check the calibration, the skeleton calibration and the pose fix | [scene/](./scene/scene.md) |

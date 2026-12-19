@@ -1,4 +1,4 @@
-import { formatMillimeters, type UiButton, type UiFloatingPanel } from '@ai-designer/ui';
+import { formatMillimeters, type UiButton, type UiFloatingPanel } from '@ovr-calibrator/ui';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import type { DeviceRole, DeviceState } from '../domain/types';
 import type { CalibrationController, CalibrationPair, CalibrationSnapshot, FinishOutcome } from './calibrationController';
@@ -29,7 +29,6 @@ export interface CalibrationPanelProps {
   readonly onDone: (outcome: FinishOutcome) => void;
   /** Cancel during waving: the owner confirms, then runs `proceed`. */
   readonly onRequestLeave: (proceed: () => void) => void;
-  readonly onCloseReplay: () => void;
   readonly onAnnounce: (text: string) => void;
   readonly panelRef: RefObject<UiFloatingPanel | null>;
 }
@@ -109,7 +108,6 @@ function PairRow({ snapshot, devices, renderMark }: StepProps) {
 
 interface ChooseProps extends StepProps {
   readonly calibrated: boolean;
-  readonly onCloseReplay: () => void;
 }
 
 function blockedReason(snapshot: CalibrationSnapshot, devices: readonly CalibrationDevice[]): string | null {
@@ -180,7 +178,6 @@ function ChooseStep({
   devices,
   renderMark,
   calibrated,
-  onCloseReplay,
   draft,
   onChoose,
 }: ChooseProps & {
@@ -188,7 +185,7 @@ function ChooseStep({
   readonly onChoose: (side: 'controller' | 'tracker', id: string) => void;
 }) {
   const reason = snapshot.blocked?.reason;
-  const unavailable = reason === 'replay' || reason === 'source-unavailable';
+  const unavailable = reason === 'source-unavailable';
   const hint = blockedReason(snapshot, devices);
   const missingSide = snapshot.controllers.length === 0 || snapshot.trackers.length === 0;
   const result = snapshot.result;
@@ -198,14 +195,6 @@ function ChooseStep({
       {calibrated && result && (
         <ui-alert tone="neutral" heading={`Calibrated at ${formatTimeOfDay(result.appliedAt)}`}>
           The current calibration stays in effect until the new one is applied.
-        </ui-alert>
-      )}
-      {reason === 'replay' && (
-        <ui-alert tone="caution" heading="Calibration needs present devices">
-          A recording is being replayed, so no device is present. Close the replay to calibrate.
-          <ui-button slot="actions" size="sm" onClick={onCloseReplay}>
-            Close replay
-          </ui-button>
         </ui-alert>
       )}
       {reason === 'source-unavailable' && (
@@ -425,7 +414,6 @@ export function CalibrationPanel({
   onObserve,
   onDone,
   onRequestLeave,
-  onCloseReplay,
   onAnnounce,
   panelRef,
 }: CalibrationPanelProps) {
@@ -562,7 +550,6 @@ export function CalibrationPanel({
       <ChooseStep
         {...stepProps}
         calibrated={snapshot.result !== null}
-        onCloseReplay={onCloseReplay}
         draft={draft}
         onChoose={choose}
       />

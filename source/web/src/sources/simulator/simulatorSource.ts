@@ -113,6 +113,7 @@ export function createSimulatorSource(options: SimulatorSourceOptions = {}): Sim
     setDeviceConnected: notifying(model.setDeviceConnected),
     setDevicePresent: notifying(model.setDevicePresent),
     setPairAttached: notifying(model.setPairAttached),
+    doublePressTriggers: model.doublePressTriggers,
   };
 
   return {

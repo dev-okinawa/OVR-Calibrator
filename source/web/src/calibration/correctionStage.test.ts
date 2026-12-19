@@ -137,15 +137,6 @@ describe('CorrectionStage', () => {
     expect(stage.getSnapshot().alignment).toBe(alignment + 2);
   });
 
-  it('does not correct a replay and refuses a correction', () => {
-    const { store, stage, send } = setup('replay');
-    expect(stage.apply(CORRECTION)).toBe(false);
-    send(0);
-    expect(store.getSnapshot().session).toBe(SESSION);
-    expect(store.frame).toEqual(frame(0));
-    expect(stage.getSnapshot().headsetFromLighthouse).toBeNull();
-  });
-
   it('clears the correction for a new source', () => {
     const { stage, source } = setup();
     stage.apply(CORRECTION);

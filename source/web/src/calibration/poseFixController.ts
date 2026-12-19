@@ -18,7 +18,7 @@ export interface RememberedPose {
 }
 
 /** Why a pose can be neither remembered nor applied now. */
-export type PoseFixBlock = 'source-unavailable' | 'replay' | 'not-calibrated' | 'headset-not-tracking' | 'no-tracker';
+export type PoseFixBlock = 'source-unavailable' | 'not-calibrated' | 'headset-not-tracking' | 'no-tracker';
 
 export interface AppliedPoseFix {
   readonly name: string;
@@ -186,7 +186,6 @@ export class PoseFixController {
   private computeBlock(): PoseFixBlock | null {
     const store = this.store.getSnapshot();
     if (store.session === null || store.status?.state === 'unavailable') return 'source-unavailable';
-    if (store.sourceKind === 'replay') return 'replay';
     if (this.stage.getSnapshot().headsetFromLighthouse === null) return 'not-calibrated';
     const tracking = store.session.devices.filter((device) => store.deviceStates[device.id] === 'tracking');
     if (!tracking.some((device) => device.role === 'headset')) return 'headset-not-tracking';

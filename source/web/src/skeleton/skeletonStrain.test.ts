@@ -125,17 +125,6 @@ describe('SkeletonStrain', () => {
     expect(skeleton.latest?.pose.drivenJoints.has('hips')).toBe(false);
   });
 
-  it('drops history later than the frame time when time goes backwards', () => {
-    const { skeleton, feed } = setup();
-    feed(0);
-    skeleton.calibrate();
-    for (let i = 1; i <= 100; i += 1) feed(i / 10);
-    feed(4);
-    const points = skeleton.getSeries()[0]?.points ?? [];
-    expect(points[points.length - 1]?.time).toBe(4);
-    expect(points.every((p) => p.time <= 4)).toBe(true);
-  });
-
   it('forgets the calibration when the session ends', () => {
     const { store, skeleton, feed } = setup();
     feed(0);

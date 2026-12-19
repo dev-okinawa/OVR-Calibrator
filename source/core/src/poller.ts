@@ -159,7 +159,8 @@ export class Poller {
       const raw = poses[index];
       const state = raw ? deviceState(raw.connected, raw.valid, raw.trackingResult) : 'disconnected';
       if (raw && state === 'tracking') this.lastPoses.set(info.id, poseFromMatrix34(raw.matrix));
-      return { id: info.id, state, pose: this.lastPoses.get(info.id) ?? null };
+      const triggerPressed = info.role === 'controller' && raw?.connected === true && vr.triggerPressed(index);
+      return { id: info.id, state, pose: this.lastPoses.get(info.id) ?? null, ...(triggerPressed ? { triggerPressed: true } : {}) };
     });
     this.listener.frame({ time: this.deps.now(), devices: samples });
   }

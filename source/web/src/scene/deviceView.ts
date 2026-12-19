@@ -1,4 +1,4 @@
-import type { IconName, MarkShape, MarkState } from '@ai-designer/ui';
+import type { IconName, MarkShape, MarkState } from '@ovr-calibrator/ui';
 import type { BodyPart, DeviceInfo, DeviceRole, DeviceState, TrackingSystem } from '../domain/types';
 
 /** A device as the interface names and draws it: the same label and mark in the dock and in the pair pickers. */

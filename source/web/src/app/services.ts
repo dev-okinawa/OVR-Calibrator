@@ -3,8 +3,8 @@ import { CorrectionStage } from '../calibration/correctionStage';
 import { PoseFixController } from '../calibration/poseFixController';
 import { resetMeasurementsOnCorrectionChange } from '../calibration/resetMeasurementsOnCorrectionChange';
 import { PairFigures } from '../figures/pairFigures';
-import { Recorder } from '../recording/recorder';
 import type { SceneLayer } from '../scene/layer';
+import { SkeletonGesture } from '../skeleton/skeletonGesture';
 import { createSkeletonLayer } from '../skeleton/skeletonLayer';
 import { SkeletonStrain } from '../skeleton/skeletonStrain';
 import type { PoseSource } from '../sources/source';
@@ -15,13 +15,14 @@ import { SessionStore } from '../state/sessionStore';
 /** Where the active source feeds into. */
 export const store = new SessionStore();
 
-export const recorder = new Recorder(store);
-
 /** Desynchronization figures of the declared device pair. */
 export const figures = new PairFigures(store);
 
 /** The body skeleton and its strain. */
 export const skeleton = new SkeletonStrain(store);
+
+/** Calibrates the skeleton from the headset: a T-pose and two presses of both triggers. */
+export const skeletonGesture = new SkeletonGesture({ store, skeleton });
 
 /** The skeleton drawn in the 3D scene. */
 export const skeletonLayer: SceneLayer = createSkeletonLayer(skeleton);
