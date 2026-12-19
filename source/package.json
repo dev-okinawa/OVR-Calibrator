@@ -1,5 +1,5 @@
 {
-  "name": "ovr-driftless",
+  "name": "ovr-calibrator",
   "private": true,
   "description": "Keeps the Lighthouse tracking space aligned with a non-Lighthouse headset's tracking space",
   "workspaces": [

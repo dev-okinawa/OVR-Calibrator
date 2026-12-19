@@ -1,4 +1,4 @@
-# OVR Driftless
+# OVR Calibrator
 
 A VR utility in the spirit of OpenVR Space Calibrator. It aligns the Lighthouse
 tracking space with the tracking space of a headset that does not use Lighthouse

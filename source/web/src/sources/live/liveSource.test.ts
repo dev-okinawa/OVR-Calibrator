@@ -1,4 +1,4 @@
-import { PROTOCOL_VERSION } from '@ovr-driftless/core/protocol';
+import { PROTOCOL_VERSION } from '@ovr-calibrator/core/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Frame, SessionInfo } from '../../domain/types';
 import type { PoseSourceListener, SourceStatus } from '../source';

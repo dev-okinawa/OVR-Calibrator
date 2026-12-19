@@ -1,5 +1,5 @@
 {
-  "name": "@ovr-driftless/core",
+  "name": "@ovr-calibrator/core",
   "version": "0.2.0",
   "private": true,
   "description": "Background process that reads device poses from SteamVR",

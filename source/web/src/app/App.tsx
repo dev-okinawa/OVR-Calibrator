@@ -151,7 +151,7 @@ export function App() {
   useEffect(() => skeletonLayer.setVisible(view.skeleton), [view.skeleton]);
 
   useEffect(() => {
-    document.title = `${ROUTE_TITLES[route]} · OVR Driftless`;
+    document.title = `${ROUTE_TITLES[route]} · OVR Calibrator`;
   }, [route]);
 
   // Opening a panel moves focus to its title; closing returns it to the control that opened the panel.

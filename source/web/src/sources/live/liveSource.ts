@@ -1,4 +1,4 @@
-import { PROTOCOL_VERSION, type CoreMessage } from '@ovr-driftless/core/protocol';
+import { PROTOCOL_VERSION, type CoreMessage } from '@ovr-calibrator/core/protocol';
 import type { PoseSource, PoseSourceListener } from '../source';
 
 /** The part of the browser's WebSocket the source uses, so that tests can stand in for it. */
@@ -19,7 +19,7 @@ export interface LiveSourceOptions {
 
 export const DEFAULT_CORE_URL = 'ws://127.0.0.1:47115';
 const DEFAULT_RECONNECT_SECONDS = 2;
-const CORE_NOT_RUNNING = 'The OVR Driftless core is not running. Start the application with npm run dev.';
+const CORE_NOT_RUNNING = 'The OVR Calibrator core is not running. Start the application with npm run dev.';
 
 const MESSAGE_TYPES: ReadonlySet<string> = new Set(['hello', 'status', 'session', 'frame']);
 

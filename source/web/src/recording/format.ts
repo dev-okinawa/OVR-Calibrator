@@ -26,7 +26,9 @@ export class RecordingFormatError extends Error {
   }
 }
 
-const FORMAT_NAME = 'ovr-driftless-recording';
+const FORMAT_NAME = 'ovr-calibrator-recording';
+// Files written while the product was called OVR Driftless; same contents, still readable.
+const FORMER_FORMAT_NAME = 'ovr-driftless-recording';
 const FORMAT_VERSION = 1;
 const DEVICE_STATES: readonly string[] = ['tracking', 'tracking-lost', 'disconnected'] satisfies DeviceState[];
 
@@ -67,7 +69,7 @@ export function parseRecording(text: string): Recording {
   });
 
   const header = parsed[0];
-  if (!isRecord(header) || header.format !== FORMAT_NAME) {
+  if (!isRecord(header) || (header.format !== FORMAT_NAME && header.format !== FORMER_FORMAT_NAME)) {
     throw new RecordingFormatError('The file is not a tracker recording.');
   }
   if (header.version !== FORMAT_VERSION) {

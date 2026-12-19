@@ -1,6 +1,6 @@
 # GitHub Repository
 
-How the repository at <https://github.com/dev-okinawa/OVR-Driftless> is set up:
+How the repository at <https://github.com/dev-okinawa/OVR-Calibrator> is set up:
 continuous integration, community files and how they are kept.
 
 ## Continuous Integration

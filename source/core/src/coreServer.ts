@@ -71,7 +71,7 @@ export function startCoreServer({ config, deps, version, log = () => undefined }
     server.once('error', reject);
     server.once('listening', () => {
       const port = (server.address() as AddressInfo).port;
-      log(`OVR Driftless core on ws://127.0.0.1:${port}`);
+      log(`OVR Calibrator core on ws://127.0.0.1:${port}`);
       poller.start();
       resolve({
         port,

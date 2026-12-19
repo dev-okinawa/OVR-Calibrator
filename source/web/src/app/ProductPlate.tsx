@@ -3,7 +3,7 @@ export function ProductPlate() {
   return (
     <ui-status-chip slot="top-start" label="Product">
       <ui-status-chip-part plain>
-        <ui-logo name="OVR Driftless" />
+        <ui-logo name="OVR Calibrator" />
       </ui-status-chip-part>
     </ui-status-chip>
   );
